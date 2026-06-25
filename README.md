@@ -74,7 +74,7 @@ To use notebooks in VS Code:
 ```bash
 source .venv/bin/activate
 pip install ipykernel
-python -m ipykernel install --user --name ci-env --display-name "Python (shortcut-mitigation-env)"
+python -m ipykernel install --user --name shortcut-env --display-name "Python (shortcut-env)"
 ```
 
 Then select `Python (shortcut-mitigation-env)` as the notebook kernel.
