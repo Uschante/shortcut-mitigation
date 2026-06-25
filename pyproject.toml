@@ -19,6 +19,22 @@ dependencies = [
     "pip",
     "python-dotenv",
     "ruff",
+    "torch",
+    "torchvision",
+    "timm",
+    "numpy",
+    "pandas",
+    "Pillow",
+    "tqdm",
+    "PyYAML",
+    "zennit",
+    "zennit-crp",
+    "safetensors",
+    "matplotlib",
+    "scipy",
+    "scikit-learn",
+    "umap-learn",
+    "transformers",
 ]
 requires-python = "~=3.12.0"
 
