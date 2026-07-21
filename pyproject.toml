@@ -35,6 +35,8 @@ dependencies = [
     "scikit-learn",
     "umap-learn",
     "transformers",
+    "zennit",
+    "zennit-crp[fast_img]"
 ]
 requires-python = "~=3.12.0"
 
