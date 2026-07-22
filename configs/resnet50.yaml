@@ -1,0 +1,5 @@
+batch_size: 64
+ckpt_path: "./models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt"
+data_path: "./data/raw/isic/"
+dataset_name: "isic"
+model_name: "resnet50.a1_in1k"

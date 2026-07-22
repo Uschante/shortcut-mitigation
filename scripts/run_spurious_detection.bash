@@ -1,0 +1,50 @@
+#!/bin/bash
+
+# Script to run spurious correlation detection pipeline
+# This script runs Step 1: Spurious Correlation Detection
+#
+# Usage: ./scripts/run_spurious_detection.sh [config_file] [split] [layer_name] [n_ref_start] [save_dir]
+#   config_file: Path to config file (default: configs/resnet50_timm.yaml)
+#   split: Dataset split to use (default: train)
+#   layer_name: Layer name for feature computation (default: fc)
+#               Options: fc, block_3, block_2, block_1
+#   n_ref_start: Start index for reference images (default: 0)
+#   save_dir: Directory to save output masks (required for Step 3)
+
+# Default configuration
+CONFIG_FILE="${1:-configs/resnet50.yaml}"
+SPLIT="${2:-train}"
+LAYER_NAME="${3:-fc}"
+N_REF_START="${4:-0}"
+SAVE_DIR="${5:-}"
+
+# Valid layer name options
+VALID_LAYERS=("fc" "block_3" "block_2" "block_1")
+
+# Validate layer_name
+if [[ ! " ${VALID_LAYERS[@]} " =~ " ${LAYER_NAME} " ]]; then
+    echo "Error: Invalid layer_name '$LAYER_NAME'"
+    echo "Valid options are: ${VALID_LAYERS[*]}"
+    exit 1
+fi
+
+echo "=========================================="
+echo "Running Spurious Correlation Detection"
+echo "=========================================="
+echo "Config file: $CONFIG_FILE"
+echo "Split: $SPLIT"
+echo "Layer name: $LAYER_NAME"
+echo "N ref start: $N_REF_START"
+echo "Save dir: $SAVE_DIR"
+echo ""
+
+# Step 1: Run concept relevance propagation
+echo "Step 1/2: Running concept relevance propagation..."
+python src/shortcut_mitigation/run_crp.py --config_file "$CONFIG_FILE"
+
+if [ $? -ne 0 ]; then
+    echo "Error: Concept relevance propagation failed"
+    exit 1
+fi
+
+echo "=========================================="

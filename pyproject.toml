@@ -24,7 +24,6 @@ dependencies = [
     "timm",
     "numpy",
     "pandas",
-    "Pillow",
     "tqdm",
     "PyYAML",
     "zennit",
