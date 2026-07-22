@@ -1,7 +1,7 @@
 import os, torch
 from argparse import ArgumentParser
 
-from shortcut_mitigation.helper import load_config, InspectionLayer
+from shortcut_mitigation.helper import load_config, InspectionLayer, ISICDatasetAdapter
 from shortcut_mitigation.dataset.isic import get_isic
 from shortcut_mitigation.timm_resnet import get_resnet50
 from shortcut_mitigation.lrp_canonizers import ResNetCanonizer
@@ -11,28 +11,6 @@ from crp.attribution import CondAttribution
 from crp.concepts import ChannelConcept
 from crp.visualization import FeatureVisualization
 from zennit.composites import EpsilonPlus
-
-class ISICDatasetAdapter(torch.utils.data.Dataset):
-    """
-    A CRP Dataset adapter for ISICDataset that returns only an image and a label as items
-    """
-    def __init__(self, dataset):
-        self.dataset = dataset
-        self.preprocessing = dataset.preprocessing
-    
-    def __len__(self):
-        return len(self.dataset)
-    
-    def __getitem__(self, index):
-        sample = self.dataset[index]
-
-        image = sample[0]
-        target = sample[1]
-
-        return image, target
-    
-    def __getattr__(self, name):
-        return getattr(self.dataset, name)
 
 def parse_args():
     parser = ArgumentParser()
@@ -63,6 +41,7 @@ def main(
         num_classes=2
     )
     model = model.to(device)
+    model.eval()
 
     layer_names = get_layer_names(model, [InspectionLayer, torch.nn.Linear])
 

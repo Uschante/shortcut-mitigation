@@ -31,3 +31,26 @@ class InspectionLayer(torch.nn.Module):
     
     def forward(self, x):
         return x
+
+
+class ISICDatasetAdapter(torch.utils.data.Dataset):
+    """
+    A CRP Dataset adapter for ISICDataset that returns only an image and a label as items
+    """
+    def __init__(self, dataset):
+        self.dataset = dataset
+        self.preprocessing = dataset.preprocessing
+    
+    def __len__(self):
+        return len(self.dataset)
+    
+    def __getitem__(self, index):
+        sample = self.dataset[index]
+
+        image = sample[0]
+        target = sample[1]
+
+        return image, target
+    
+    def __getattr__(self, name):
+        return getattr(self.dataset, name)
