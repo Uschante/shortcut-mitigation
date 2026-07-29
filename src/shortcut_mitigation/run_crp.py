@@ -27,9 +27,11 @@ def main(
     
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
+    SPLIT = "train"
+
     dataset = get_isic(
         data_path=data_path,
-        split="train",
+        split=SPLIT,
         preprocessing=False
     )
 
@@ -62,7 +64,7 @@ def main(
         dataset,
         layer_map,
         preprocess_fn=dataset.preprocessing,
-        path=dir_name + f"/{model_name}_{dataset_name}_train",
+        path=dir_name + f"/{model_name}_{dataset_name}_{SPLIT}",
         max_target="max",
         abs_norm=False
     )
@@ -87,7 +89,7 @@ if __name__ == "__main__":
     data_path = config["data_path"]
     ckpt_path = config["ckpt_path"]
 
-    batch_size = config.get("batch_size", 64)
+    batch_size = config.get("batch_size", 32)
 
     main(
         model_name,

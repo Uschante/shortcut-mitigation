@@ -48,3 +48,21 @@ if [ $? -ne 0 ]; then
 fi
 
 echo "=========================================="
+
+# Step 3: Extract LRP masks
+if [ -z "$SAVE_DIR" ]; then
+    echo "Warning: SAVE_DIR not provided. Skipping Step 3 (LRP mask extraction)."
+    echo "To run Step 3, provide save_dir as the 5th argument."
+else
+    echo "Step 3/3: Extracting LRP masks..."
+    python detection/plotting/extract_lrp_masks.py \
+        --n_ref_start "$N_REF_START" \
+        --save_dir "$SAVE_DIR"
+    
+    if [ $? -ne 0 ]; then
+        echo "Error: LRP mask extraction failed"
+        exit 1
+    fi
+fi
+
+echo "=========================================="
