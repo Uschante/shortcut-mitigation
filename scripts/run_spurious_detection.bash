@@ -39,8 +39,8 @@ echo "Save dir: $SAVE_DIR"
 echo ""
 
 # Step 1: Run concept relevance propagation
-echo "Step 1/2: Running concept relevance propagation..."
-python src/shortcut_mitigation/run_crp.py --config_file "$CONFIG_FILE"
+echo "Step 1/3: Running concept relevance propagation..."
+python src/shortcut_mitigation/spurious_detection/run_crp.py --config_file "$CONFIG_FILE"
 
 if [ $? -ne 0 ]; then
     echo "Error: Concept relevance propagation failed"
@@ -49,13 +49,27 @@ fi
 
 echo "=========================================="
 
-# Step 3: Extract LRP masks
+# Step 2: Compute latent features
+echo "Step 2/3: Computing latent features..."
+python src/shortcut_mitigation/spurious_detection/compute_latent_features.py \
+    --config_file "$CONFIG_FILE" \
+    --split "$SPLIT" \
+    --layer_name "$LAYER_NAME"
+
+if [ $? -ne 0 ]; then
+    echo "Error: Latent feature computation failed"
+    exit 1
+fi
+
+echo "=========================================="
+
+# Step 3: Visualize 100 LRP masks
 if [ -z "$SAVE_DIR" ]; then
     echo "Warning: SAVE_DIR not provided. Skipping Step 3 (LRP mask extraction)."
     echo "To run Step 3, provide save_dir as the 5th argument."
 else
     echo "Step 3/3: Extracting LRP masks..."
-    python detection/plotting/extract_lrp_masks.py \
+    python src/shortcut_mitigation/spurious_detection/extract_lrp_masks.py \
         --n_ref_start "$N_REF_START" \
         --save_dir "$SAVE_DIR"
     

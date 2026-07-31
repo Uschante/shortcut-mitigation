@@ -55,7 +55,7 @@ def main(
     }
     attribution = CondAttribution(model)
 
-    dir_name = "crp_files"
+    dir_name = "outputs/crp_files"
 
     os.makedirs(dir_name, exist_ok=True)
 

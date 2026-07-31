@@ -63,7 +63,7 @@ def main(
     }
     attribution = CondAttribution(model)
 
-    dir_name = "crp_files"
+    dir_name = "outputs/crp_files"
 
     os.makedirs(dir_name, exist_ok=True)
 
@@ -126,7 +126,7 @@ def main(
 
             if layer_name == 'fc':
                 max_activations[i].append(attr.activations[prev_layer].detach().cpu().clamp(min=0).amax((2, 3)))
-                mean_activations[i].append(attr.activations[prev_layer].detach().cpu().clamp(min=0).amax((2, 3)))
+                mean_activations[i].append(attr.activations[prev_layer].detach().cpu().clamp(min=0).mean((2, 3)))
             else:
                 #print(attr.activations[layer_name].shape)
                 max_activations[i].append(attr.activations[layer_name].detach().cpu().clamp(min=0).amax(dim=1)) #(2, 3)
@@ -142,7 +142,7 @@ def main(
     mean_activations = torch.stack(mean_activations)
     cond_relevances_1 = torch.stack(cond_relevances_1)
 
-    path = f"results/global_features/{dataset_name}/{model_name}"
+    path = f"outputs/global_features/{dataset_name}/{model_name}"
     os.makedirs(path, exist_ok=True)
 
     save_file({

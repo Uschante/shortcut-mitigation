@@ -32,7 +32,8 @@ def main(
         dataset_name: str,
         data_path: str,
         save_dir: str,
-        batch_size: int
+        batch_size: int,
+        mode: str,
     ):
     
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -65,7 +66,7 @@ def main(
     attribution = CondAttribution(model)
     grad_composite = Composite()
 
-    dir_name = "crp_files"
+    dir_name = "outputs/crp_files"
 
     fv = FeatureVisualization(
         attribution,
@@ -91,18 +92,19 @@ def main(
     )
 
     tensors = {}
-    path = f"results/global_features/{dataset_name}/{model_name}"
+    path = f"outputs/global_features/{dataset_name}/{model_name}"
 
     with safe_open(f"{path}/latent_features_{layer_name}_train.safetensors", framework="pt", device="cpu") as f:
         for key in f.keys():
             tensors[key] = f.get_tensor(key)
     embeddings = tensors["cond_rel"][:, n_ref_start : n_ref_end]
 
-    inds = torch.tensor(int(1))
+    # 0 means for benign, 1 means malignant 
+    inds = torch.tensor(int(0))
     most_ids = d_c_sorted[n_ref_start:n_ref_end, inds.item()]
     filenames = dataset.filename_array[most_ids.flatten()]
     cluster_filenames = dataset.filename_array[most_ids.flatten()]
-    print(cluster_filenames)
+
     ref_imgs = fv.get_max_reference([inds.item()], layer_name, mode, (n_ref_start, n_ref_end),
                                     composite=composite, rf=False, batch_size=n_refimgs,
                                     plot_fn=partial(vis_opaque_img_border, save_dir=save_dir, filename=cluster_filenames))
@@ -132,8 +134,8 @@ if __name__ == "__main__":
     n_ref_end = n_ref_start + 100
 
     save_dir = args.save_dir
+    mode = args.mode
 
-    #batch_size = config.get("batch_size", 64)
     batch_size = 100
 
     main(
@@ -143,4 +145,5 @@ if __name__ == "__main__":
         data_path,
         save_dir,
         batch_size,
+        mode
     )

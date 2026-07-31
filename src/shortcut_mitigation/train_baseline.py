@@ -127,7 +127,7 @@ def update_group_accuracy(acc_groups, y, g, logits):
         acc_groups[int(group_id)]["total"] += mask.sum().item()
 
 
-def evaluate(model, loader, device):
+def evaluate(model, loader, device, get_yp_func):
     model.eval()
 
     n_groups = loader.dataset.n_groups
@@ -156,7 +156,8 @@ def evaluate(model, loader, device):
     group_accuracies = {}
     for group_id, values in acc_groups.items():
         total = values["total"]
-        group_accuracies[f"accuracy_group_{group_id}"] = (
+        y_label, p_label = get_yp_func(group_id)
+        group_accuracies[f"accuracy_{y_label}_{p_label}"] = (
             values["correct"] / total if total > 0 else 0.0
         )
 
@@ -168,7 +169,6 @@ def evaluate(model, loader, device):
         "worst_accuracy": worst_accuracy,
         **group_accuracies,
     }
-
 
 def train_one_epoch(model, loader, criterion, optimizer, device):
     model.train()
