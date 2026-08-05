@@ -1,0 +1,270 @@
+/mnt/nfs/home/ushakovt/shortcut-mitigation/.venv/bin/python
+Python 3.12.13
+CUDA available: True
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Train dataset size: 500
+data len:  740
+data len:  7564
+Epoch 1, Loss: 92642.28282892208, CE Loss: 0.7137461056311926, Selected Loss Spur: 92264.15543253347, Selected Loss Core: 5.795675913492839, 
+mean_accuracy: 0.544
+worst_accuracy: 0.437
+accuracy_0_0: 0.437
+accuracy_0_1: 0.597
+accuracy_1_0: 0.586
+accuracy_1_1: 0.733
+Epoch 2, Loss: 0.6605160534381866, CE Loss: 0.6605836848417918, Selected Loss Spur: 0.0, Selected Loss Core: 5.05164983527114e-05, 
+mean_accuracy: 0.777
+worst_accuracy: 0.265
+accuracy_0_0: 0.864
+accuracy_0_1: 0.951
+accuracy_1_0: 0.265
+accuracy_1_1: 0.369
+Epoch 3, Loss: 0.5860657542943954, CE Loss: 0.5889770785967509, Selected Loss Spur: 0.0, Selected Loss Core: 0.0017029864247888327, 
+mean_accuracy: 0.636
+worst_accuracy: 0.414
+accuracy_0_0: 0.414
+accuracy_0_1: 0.729
+accuracy_1_0: 0.901
+accuracy_1_1: 0.909
+Epoch 4, Loss: 0.5699493313829104, CE Loss: 0.5522699480255445, Selected Loss Spur: 0.008706768974661827, Selected Loss Core: 0.0, 
+mean_accuracy: 0.723
+worst_accuracy: 0.539
+accuracy_0_0: 0.539
+accuracy_0_1: 0.882
+accuracy_1_0: 0.805
+accuracy_1_1: 0.811
+Epoch 5, Loss: 0.5978104844689369, CE Loss: 0.516718402504921, Selected Loss Spur: 0.025570140588873375, Selected Loss Core: 0.0, 
+mean_accuracy: 0.671
+worst_accuracy: 0.408
+accuracy_0_0: 0.408
+accuracy_0_1: 0.825
+accuracy_1_0: 0.915
+accuracy_1_1: 0.920
+Epoch 6, Loss: 0.5503039558728536, CE Loss: 0.49806784590085346, Selected Loss Spur: 0.012578322552144527, Selected Loss Core: 0.0, 
+mean_accuracy: 0.705
+worst_accuracy: 0.446
+accuracy_0_0: 0.446
+accuracy_0_1: 0.886
+accuracy_1_0: 0.897
+accuracy_1_1: 0.899
+Epoch 7, Loss: 0.4759521757562955, CE Loss: 0.4759521757562955, Selected Loss Spur: 0.0, Selected Loss Core: 0.0, 
+mean_accuracy: 0.730
+worst_accuracy: 0.487
+accuracy_0_0: 0.487
+accuracy_0_1: 0.924
+accuracy_1_0: 0.870
+accuracy_1_1: 0.873
+Epoch 8, Loss: 0.6156926775972048, CE Loss: 0.44799020638068515, Selected Loss Spur: 0.0344897968073686, Selected Loss Core: 0.0, 
+mean_accuracy: 0.687
+worst_accuracy: 0.409
+accuracy_0_0: 0.409
+accuracy_0_1: 0.866
+accuracy_1_0: 0.918
+accuracy_1_1: 0.924
+Epoch 9, Loss: 0.5838270212213198, CE Loss: 0.4604442814985911, Selected Loss Spur: 0.026429873270293076, Selected Loss Core: 0.0, 
+mean_accuracy: 0.711
+worst_accuracy: 0.445
+accuracy_0_0: 0.445
+accuracy_0_1: 0.905
+accuracy_1_0: 0.894
+accuracy_1_1: 0.894
+Epoch 10, Loss: 0.6052155817548434, CE Loss: 0.45102651913960773, Selected Loss Spur: 0.033339834786602296, Selected Loss Core: 0.0, 
+mean_accuracy: 0.710
+worst_accuracy: 0.445
+accuracy_0_0: 0.445
+accuracy_0_1: 0.897
+accuracy_1_0: 0.906
+accuracy_1_1: 0.905
+Epoch 11, Loss: 0.5180200735727946, CE Loss: 0.4247955307364464, Selected Loss Spur: 0.018585937679745257, Selected Loss Core: 0.0, 
+mean_accuracy: 0.722
+worst_accuracy: 0.467
+accuracy_0_0: 0.467
+accuracy_0_1: 0.910
+accuracy_1_0: 0.895
+accuracy_1_1: 0.895
+Epoch 12, Loss: 0.5051868110895157, CE Loss: 0.41153808186451596, Selected Loss Spur: 0.020514937428136665, Selected Loss Core: 0.0, 
+mean_accuracy: 0.731
+worst_accuracy: 0.487
+accuracy_0_0: 0.487
+accuracy_0_1: 0.917
+accuracy_1_0: 0.888
+accuracy_1_1: 0.884
+Epoch 13, Loss: 0.5679361298680305, CE Loss: 0.3944343651334445, Selected Loss Spur: 0.03804521138469378, Selected Loss Core: 0.0, 
+mean_accuracy: 0.774
+worst_accuracy: 0.598
+accuracy_0_0: 0.598
+accuracy_0_1: 0.956
+accuracy_1_0: 0.813
+accuracy_1_1: 0.803
+Epoch 14, Loss: 0.5420441925525665, CE Loss: 0.41005152215560275, Selected Loss Spur: 0.03769657745336493, Selected Loss Core: 0.0, 
+mean_accuracy: 0.773
+worst_accuracy: 0.598
+accuracy_0_0: 0.598
+accuracy_0_1: 0.948
+accuracy_1_0: 0.811
+accuracy_1_1: 0.819
+Epoch 15, Loss: 0.48369919260342914, CE Loss: 0.3846530392765999, Selected Loss Spur: 0.02581126693015297, Selected Loss Core: 0.0, 
+mean_accuracy: 0.739
+worst_accuracy: 0.499
+accuracy_0_0: 0.499
+accuracy_0_1: 0.924
+accuracy_1_0: 0.887
+accuracy_1_1: 0.893
+Epoch 16, Loss: 0.4475109800696373, CE Loss: 0.38784050941467285, Selected Loss Spur: 0.014985220584397515, Selected Loss Core: 0.0, 
+mean_accuracy: 0.723
+worst_accuracy: 0.476
+accuracy_0_0: 0.476
+accuracy_0_1: 0.897
+accuracy_1_0: 0.906
+accuracy_1_1: 0.909
+Epoch 17, Loss: 0.44907059520483017, CE Loss: 0.365459643304348, Selected Loss Spur: 0.02430809982130692, Selected Loss Core: 0.0, 
+mean_accuracy: 0.742
+worst_accuracy: 0.496
+accuracy_0_0: 0.496
+accuracy_0_1: 0.934
+accuracy_1_0: 0.898
+accuracy_1_1: 0.889
+Epoch 18, Loss: 0.4027801329890887, CE Loss: 0.36873002847035724, Selected Loss Spur: 0.007210005045635626, Selected Loss Core: 0.0, 
+mean_accuracy: 0.780
+worst_accuracy: 0.615
+accuracy_0_0: 0.615
+accuracy_0_1: 0.958
+accuracy_1_0: 0.799
+accuracy_1_1: 0.798
+Epoch 19, Loss: 0.3761193777124087, CE Loss: 0.3404240931073825, Selected Loss Spur: 0.007959437595369915, Selected Loss Core: 0.0, 
+mean_accuracy: 0.790
+worst_accuracy: 0.637
+accuracy_0_0: 0.637
+accuracy_0_1: 0.974
+accuracy_1_0: 0.768
+accuracy_1_1: 0.781
+Epoch 20, Loss: 0.3885996639728546, CE Loss: 0.34497015674908954, Selected Loss Spur: 0.0072902560932561755, Selected Loss Core: 0.0, 
+mean_accuracy: 0.809
+worst_accuracy: 0.643
+accuracy_0_0: 0.725
+accuracy_0_1: 0.993
+accuracy_1_0: 0.674
+accuracy_1_1: 0.643
+Epoch 21, Loss: 0.35778555398186046, CE Loss: 0.35778555398186046, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.792
+worst_accuracy: 0.625
+accuracy_0_0: 0.625
+accuracy_0_1: 0.980
+accuracy_1_0: 0.809
+accuracy_1_1: 0.786
+Epoch 22, Loss: 0.3226776123046875, CE Loss: 0.3226776123046875, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.754
+worst_accuracy: 0.527
+accuracy_0_0: 0.527
+accuracy_0_1: 0.939
+accuracy_1_0: 0.883
+accuracy_1_1: 0.872
+Epoch 23, Loss: 0.3081840102871259, CE Loss: 0.3081840102871259, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.780
+worst_accuracy: 0.615
+accuracy_0_0: 0.615
+accuracy_0_1: 0.953
+accuracy_1_0: 0.819
+accuracy_1_1: 0.792
+Epoch 24, Loss: 0.31907225276033085, CE Loss: 0.31907225276033085, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.799
+worst_accuracy: 0.645
+accuracy_0_0: 0.645
+accuracy_0_1: 0.990
+accuracy_1_0: 0.783
+accuracy_1_1: 0.765
+Epoch 25, Loss: 0.31294002880652744, CE Loss: 0.31294002880652744, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.776
+worst_accuracy: 0.583
+accuracy_0_0: 0.583
+accuracy_0_1: 0.959
+accuracy_1_0: 0.850
+accuracy_1_1: 0.831
+Epoch 26, Loss: 0.30166005591551465, CE Loss: 0.30166005591551465, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.796
+worst_accuracy: 0.676
+accuracy_0_0: 0.676
+accuracy_0_1: 0.982
+accuracy_1_0: 0.736
+accuracy_1_1: 0.695
+Epoch 27, Loss: 0.2743510330716769, CE Loss: 0.2743510330716769, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.768
+worst_accuracy: 0.554
+accuracy_0_0: 0.554
+accuracy_0_1: 0.961
+accuracy_1_0: 0.866
+accuracy_1_1: 0.845
+Epoch 28, Loss: 0.265038438141346, CE Loss: 0.265038438141346, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.776
+worst_accuracy: 0.580
+accuracy_0_0: 0.580
+accuracy_0_1: 0.967
+accuracy_1_0: 0.838
+accuracy_1_1: 0.822
+Epoch 29, Loss: 0.25146856158971786, CE Loss: 0.25146856158971786, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.795
+worst_accuracy: 0.655
+accuracy_0_0: 0.655
+accuracy_0_1: 0.978
+accuracy_1_0: 0.766
+accuracy_1_1: 0.747
+Epoch 30, Loss: 0.2693977790574233, CE Loss: 0.2693977790574233, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.714
+worst_accuracy: 0.423
+accuracy_0_0: 0.423
+accuracy_0_1: 0.912
+accuracy_1_0: 0.944
+accuracy_1_1: 0.938
+Epoch 31, Loss: 0.27074746539195377, CE Loss: 0.27074746539195377, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.785
+worst_accuracy: 0.639
+accuracy_0_0: 0.639
+accuracy_0_1: 0.958
+accuracy_1_0: 0.781
+accuracy_1_1: 0.765
+Epoch 32, Loss: 0.2512701426943143, CE Loss: 0.2512701426943143, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.751
+worst_accuracy: 0.502
+accuracy_0_0: 0.502
+accuracy_0_1: 0.952
+accuracy_1_0: 0.899
+accuracy_1_1: 0.884
+Epoch 33, Loss: 0.23939846207698187, CE Loss: 0.23939846207698187, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.799
+worst_accuracy: 0.679
+accuracy_0_0: 0.679
+accuracy_0_1: 0.988
+accuracy_1_0: 0.737
+accuracy_1_1: 0.687
+Epoch 34, Loss: 0.22011407588919005, CE Loss: 0.22011407588919005, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.785
+worst_accuracy: 0.621
+accuracy_0_0: 0.621
+accuracy_0_1: 0.981
+accuracy_1_0: 0.785
+accuracy_1_1: 0.759
+Epoch 35, Loss: 0.20065092543760935, CE Loss: 0.20065092543760935, Selected Loss Spur: 0.019946688786149025, Selected Loss Core: 0.0, 
+mean_accuracy: 0.779
+worst_accuracy: 0.605
+accuracy_0_0: 0.605
+accuracy_0_1: 0.972
+accuracy_1_0: 0.816
+accuracy_1_1: 0.766
+Best worst_group accuracy: 0.679
+Training complete

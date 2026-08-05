@@ -21,7 +21,7 @@ import timm
 from torch.utils.data import DataLoader, Subset, WeightedRandomSampler
 from tqdm import tqdm
 
-from dataset.isic import ISICDataset, get_transform
+from shortcut_mitigation.dataset.isic import ISICDataset, get_transform
 
 
 def parse_args():

@@ -1,0 +1,48 @@
+/mnt/nfs/home/ushakovt/shortcut-mitigation/.venv/bin/python
+Python 3.12.13
+CUDA available: True
+==========================================
+Running Spurious Correlation Detection
+==========================================
+Config file: configs/resnet50.yaml
+Split: train
+Layer name: fc
+N ref start: 0
+Save dir: outputs/lrp_masks
+
+Step 1/3: Running concept relevance propagation...
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+Running Analysis...
+Collecting results...
+==========================================
+Step 2/3: Computing latent features...
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+Layer name:  fc
+Prev layer name:  block_3
+FV Act Max Path: outputs/crp_files/resnet50.a1_in1k_isic_train/ActMax_max_unnormed
+d_c_sorted head:  [[10063 11878]
+ [10461 13327]
+ [11535 13159]
+ [ 7572 13311]
+ [11053 13251]
+ [10838 13286]
+ [11242 12258]
+ [10574 13098]
+ [10126 12640]
+ [11490 12989]]
+==========================================
+Step 3/3: Extracting LRP masks...
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+==========================================

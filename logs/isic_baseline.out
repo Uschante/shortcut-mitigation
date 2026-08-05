@@ -1,0 +1,134 @@
+/mnt/nfs/home/ushakovt/shortcut-mitigation/.venv/bin/python
+Python 3.12.13
+CUDA available: True
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Epoch 001/100 loss=0.3060 val_acc=0.5000 val_worst_acc=0.0000
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 002/100 loss=0.2710 val_acc=0.5375 val_worst_acc=0.0000
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 003/100 loss=0.2560 val_acc=0.5292 val_worst_acc=0.0000
+Epoch 004/100 loss=0.2508 val_acc=0.5292 val_worst_acc=0.0000
+Epoch 005/100 loss=0.2430 val_acc=0.5333 val_worst_acc=0.0000
+Epoch 006/100 loss=0.2404 val_acc=0.5833 val_worst_acc=0.0333
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 007/100 loss=0.2341 val_acc=0.5500 val_worst_acc=0.0000
+Epoch 008/100 loss=0.2334 val_acc=0.5875 val_worst_acc=0.0333
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 009/100 loss=0.2319 val_acc=0.5792 val_worst_acc=0.0167
+Epoch 010/100 loss=0.2314 val_acc=0.6167 val_worst_acc=0.0167
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 011/100 loss=0.2292 val_acc=0.6000 val_worst_acc=0.0667
+Epoch 012/100 loss=0.2248 val_acc=0.5917 val_worst_acc=0.0500
+Epoch 013/100 loss=0.2214 val_acc=0.6000 val_worst_acc=0.0500
+Epoch 014/100 loss=0.2246 val_acc=0.5958 val_worst_acc=0.0500
+Epoch 015/100 loss=0.2195 val_acc=0.6000 val_worst_acc=0.0667
+Epoch 016/100 loss=0.2137 val_acc=0.5958 val_worst_acc=0.0500
+Epoch 017/100 loss=0.2122 val_acc=0.6125 val_worst_acc=0.0667
+Epoch 018/100 loss=0.2142 val_acc=0.6417 val_worst_acc=0.1000
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 019/100 loss=0.2106 val_acc=0.6292 val_worst_acc=0.0833
+Epoch 020/100 loss=0.2091 val_acc=0.6042 val_worst_acc=0.0667
+Epoch 021/100 loss=0.2079 val_acc=0.5917 val_worst_acc=0.0500
+Epoch 022/100 loss=0.2059 val_acc=0.6292 val_worst_acc=0.1000
+Epoch 023/100 loss=0.2066 val_acc=0.6333 val_worst_acc=0.0833
+Epoch 024/100 loss=0.2043 val_acc=0.5833 val_worst_acc=0.0500
+Epoch 025/100 loss=0.2082 val_acc=0.5917 val_worst_acc=0.0500
+Epoch 026/100 loss=0.2001 val_acc=0.6375 val_worst_acc=0.1167
+Epoch 027/100 loss=0.2003 val_acc=0.6208 val_worst_acc=0.1000
+Epoch 028/100 loss=0.2012 val_acc=0.6292 val_worst_acc=0.0833
+Epoch 029/100 loss=0.1969 val_acc=0.6208 val_worst_acc=0.0833
+Epoch 030/100 loss=0.1958 val_acc=0.6083 val_worst_acc=0.0833
+Epoch 031/100 loss=0.2008 val_acc=0.5875 val_worst_acc=0.0667
+Epoch 032/100 loss=0.1935 val_acc=0.6292 val_worst_acc=0.0833
+Epoch 033/100 loss=0.1926 val_acc=0.6583 val_worst_acc=0.1167
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 034/100 loss=0.1923 val_acc=0.6417 val_worst_acc=0.1000
+Epoch 035/100 loss=0.1893 val_acc=0.6208 val_worst_acc=0.0667
+Epoch 036/100 loss=0.1866 val_acc=0.6083 val_worst_acc=0.0833
+Epoch 037/100 loss=0.1858 val_acc=0.6083 val_worst_acc=0.0667
+Epoch 038/100 loss=0.1893 val_acc=0.6542 val_worst_acc=0.1000
+Epoch 039/100 loss=0.1884 val_acc=0.6333 val_worst_acc=0.1167
+Epoch 040/100 loss=0.1861 val_acc=0.6250 val_worst_acc=0.0667
+Epoch 041/100 loss=0.1874 val_acc=0.6542 val_worst_acc=0.1000
+Epoch 042/100 loss=0.1871 val_acc=0.6292 val_worst_acc=0.0667
+Epoch 043/100 loss=0.1852 val_acc=0.6000 val_worst_acc=0.0667
+Epoch 044/100 loss=0.1860 val_acc=0.5833 val_worst_acc=0.0667
+Epoch 045/100 loss=0.1835 val_acc=0.6250 val_worst_acc=0.0833
+Epoch 046/100 loss=0.1784 val_acc=0.6167 val_worst_acc=0.0667
+Epoch 047/100 loss=0.1808 val_acc=0.6208 val_worst_acc=0.1000
+Epoch 048/100 loss=0.1795 val_acc=0.6500 val_worst_acc=0.0833
+Epoch 049/100 loss=0.1798 val_acc=0.6500 val_worst_acc=0.1167
+Epoch 050/100 loss=0.1795 val_acc=0.6500 val_worst_acc=0.1167
+Epoch 051/100 loss=0.1771 val_acc=0.6208 val_worst_acc=0.0833
+Epoch 052/100 loss=0.1741 val_acc=0.6500 val_worst_acc=0.1167
+Epoch 053/100 loss=0.1761 val_acc=0.6333 val_worst_acc=0.1000
+Epoch 054/100 loss=0.1743 val_acc=0.6375 val_worst_acc=0.1000
+Epoch 055/100 loss=0.1727 val_acc=0.6667 val_worst_acc=0.1167
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 056/100 loss=0.1709 val_acc=0.6292 val_worst_acc=0.0667
+Epoch 057/100 loss=0.1718 val_acc=0.6417 val_worst_acc=0.1000
+Epoch 058/100 loss=0.1729 val_acc=0.6417 val_worst_acc=0.1167
+Epoch 059/100 loss=0.1709 val_acc=0.6083 val_worst_acc=0.0833
+Epoch 060/100 loss=0.1692 val_acc=0.6333 val_worst_acc=0.1000
+Epoch 061/100 loss=0.1683 val_acc=0.6292 val_worst_acc=0.1000
+Epoch 062/100 loss=0.1710 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 063/100 loss=0.1670 val_acc=0.6292 val_worst_acc=0.0667
+Epoch 064/100 loss=0.1682 val_acc=0.6375 val_worst_acc=0.0667
+Epoch 065/100 loss=0.1641 val_acc=0.6583 val_worst_acc=0.0833
+Epoch 066/100 loss=0.1658 val_acc=0.6667 val_worst_acc=0.1000
+Epoch 067/100 loss=0.1649 val_acc=0.6458 val_worst_acc=0.0667
+Epoch 068/100 loss=0.1616 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 069/100 loss=0.1658 val_acc=0.6333 val_worst_acc=0.0667
+Epoch 070/100 loss=0.1604 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 071/100 loss=0.1609 val_acc=0.6583 val_worst_acc=0.1000
+Epoch 072/100 loss=0.1627 val_acc=0.6250 val_worst_acc=0.0833
+Epoch 073/100 loss=0.1587 val_acc=0.6417 val_worst_acc=0.0833
+Epoch 074/100 loss=0.1632 val_acc=0.6500 val_worst_acc=0.0833
+Epoch 075/100 loss=0.1579 val_acc=0.6542 val_worst_acc=0.1000
+Epoch 076/100 loss=0.1597 val_acc=0.6333 val_worst_acc=0.0667
+Epoch 077/100 loss=0.1599 val_acc=0.6167 val_worst_acc=0.0833
+Epoch 078/100 loss=0.1565 val_acc=0.6250 val_worst_acc=0.0667
+Epoch 079/100 loss=0.1587 val_acc=0.6292 val_worst_acc=0.1167
+Epoch 080/100 loss=0.1575 val_acc=0.6292 val_worst_acc=0.0667
+Epoch 081/100 loss=0.1527 val_acc=0.6333 val_worst_acc=0.0833
+Epoch 082/100 loss=0.1535 val_acc=0.6250 val_worst_acc=0.0667
+Epoch 083/100 loss=0.1524 val_acc=0.6167 val_worst_acc=0.0667
+Epoch 084/100 loss=0.1541 val_acc=0.6417 val_worst_acc=0.0667
+Epoch 085/100 loss=0.1552 val_acc=0.6292 val_worst_acc=0.0667
+Epoch 086/100 loss=0.1524 val_acc=0.6583 val_worst_acc=0.1167
+Epoch 087/100 loss=0.1533 val_acc=0.6583 val_worst_acc=0.0667
+Epoch 088/100 loss=0.1492 val_acc=0.6708 val_worst_acc=0.1167
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 089/100 loss=0.1483 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 090/100 loss=0.1494 val_acc=0.6292 val_worst_acc=0.0833
+Epoch 091/100 loss=0.1446 val_acc=0.6042 val_worst_acc=0.0667
+Epoch 092/100 loss=0.1466 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 093/100 loss=0.1497 val_acc=0.6333 val_worst_acc=0.1000
+Epoch 094/100 loss=0.1455 val_acc=0.6542 val_worst_acc=0.1167
+Epoch 095/100 loss=0.1432 val_acc=0.6750 val_worst_acc=0.1167
+Saved best checkpoint to models/baseline_models/isic_resnet50_a1_in1k_lr0.001_balance-none.pt
+Epoch 096/100 loss=0.1417 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 097/100 loss=0.1407 val_acc=0.6458 val_worst_acc=0.0833
+Epoch 098/100 loss=0.1418 val_acc=0.6708 val_worst_acc=0.1333
+Epoch 099/100 loss=0.1409 val_acc=0.6583 val_worst_acc=0.1333
+Epoch 100/100 loss=0.1387 val_acc=0.6625 val_worst_acc=0.0833
+Training complete
+Best val accuracy: 0.6750
+Test accuracy: 0.8400
+Test worst-group accuracy: 0.2266
