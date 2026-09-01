@@ -187,6 +187,7 @@ def get_spec_neurons(
     rel_masks_spur,
     rel_masks_core,
     epsilon=1e-6,
+    relevance_threshold=1e-12,
     preference_score_threshold=0.33
 ):
     avg_rel_spur = rel_masks_spur.mean(dim=(0, 2, 3))
@@ -201,15 +202,31 @@ def get_spec_neurons(
         (avg_rel_spur_norm + avg_rel_core_norm + epsilon)
     )
 
-    spur_mask = preference_scores > preference_score_threshold
-    core_mask = preference_scores < -preference_score_threshold
-    mixed_mask = ~(spur_mask | core_mask)
+    relevant_mask = (avg_rel_spur > relevance_threshold) | (avg_rel_core > relevance_threshold)
+
+    spur_mask = (
+        relevant_mask
+        & (preference_scores > preference_score_threshold)
+    )
+
+    core_mask = (
+        relevant_mask
+        & (preference_scores < -preference_score_threshold)
+    )
+
+    mixed_mask = (
+        relevant_mask
+        & ~(spur_mask | core_mask)
+    )
+
+    irrelevant_mask = ~relevant_mask
 
     spur_spec_neurons = torch.where(spur_mask)[0]
     core_spec_neurons = torch.where(core_mask)[0]
     mixed_spec_neurons = torch.where(mixed_mask)[0]
+    irrelevant_neurons = torch.where(irrelevant_mask)[0]
 
-    return spur_spec_neurons, core_spec_neurons, mixed_spec_neurons
+    return spur_spec_neurons, core_spec_neurons, mixed_spec_neurons, irrelevant_neurons
 
 def calculate_rel_masks(
     model,
@@ -251,6 +268,7 @@ def calculate_loss_contributions(
     spur_spec_neurons: torch.Tensor,
     core_spec_neurons: torch.Tensor,
     mixed_spec_neurons: torch.Tensor,
+    irrelevant_neurons: torch.Tensor,
 ):
     """Calculate SCORE-loss and contribution of each neuron type"""
     pos_samples = pos_samples.to(device)
@@ -260,12 +278,14 @@ def calculate_loss_contributions(
     selected_loss_spur = suppressed_activations[:, spur_spec_neurons, :, :].abs().sum()
     selected_loss_core = suppressed_activations[:, core_spec_neurons, :, :].abs().sum()
     selected_loss_mixed = suppressed_activations[:, mixed_spec_neurons, :, :].abs().sum()
+    selected_loss_irrelevant_neurons = suppressed_activations[:, irrelevant_neurons, :, :].abs().sum()
 
     return (
         selected_loss_total,
         selected_loss_spur,
         selected_loss_core,
-        selected_loss_mixed
+        selected_loss_mixed,
+        selected_loss_irrelevant_neurons
     )
 
 def calculate_regularization_value(
@@ -296,12 +316,12 @@ def calculate_regularization_value(
         device
     )
 
-    spur_spec_neurons, core_spec_neurons, mixed_spec_neurons = get_spec_neurons(
+    spur_spec_neurons, core_spec_neurons, mixed_spec_neurons, irrelevant_neurons = get_spec_neurons(
         rel_masks_spur.detach(),
         rel_masks_core.detach()
     )
 
-    loss_total_pos_samples, loss_spur_pos_samples, loss_core_pos_samples, loss_mixed_pos_samples = calculate_loss_contributions(
+    loss_total_pos_samples, loss_spur_pos_samples, loss_core_pos_samples, loss_mixed_pos_samples, loss_irrelevant_neurons_pos_samples = calculate_loss_contributions(
         model,
         device,
         batch_pos_origs_spur,
@@ -309,12 +329,14 @@ def calculate_regularization_value(
         spur_spec_neurons,
         core_spec_neurons,
         mixed_spec_neurons,
+        irrelevant_neurons
     )
 
     contribution_sum = (
         loss_spur_pos_samples
         + loss_core_pos_samples
         + loss_mixed_pos_samples
+        + loss_irrelevant_neurons_pos_samples
     )
 
     assert torch.allclose(
@@ -332,7 +354,7 @@ def calculate_regularization_value(
     if mask.any():
         x_class_0 = x[mask].detach().clone().requires_grad_()
 
-        loss_total_train_pool, loss_spur_train_pool, loss_core_train_pool, loss_mixed_train_pool = calculate_loss_contributions(
+        loss_total_train_pool, loss_spur_train_pool, loss_core_train_pool, loss_mixed_train_pool, loss_irrelevant_neurons_train_pool = calculate_loss_contributions(
             model,
             device,
             x_class_0,
@@ -340,12 +362,14 @@ def calculate_regularization_value(
             spur_spec_neurons,
             core_spec_neurons,
             mixed_spec_neurons,
+            irrelevant_neurons,
         )
 
         contribution_sum = (
             loss_spur_train_pool
             + loss_core_train_pool
             + loss_mixed_train_pool
+            + loss_irrelevant_neurons_train_pool
         )
 
         assert torch.allclose(
@@ -359,6 +383,7 @@ def calculate_regularization_value(
         loss_spur_train_pool = torch.tensor(0.0, device=device)
         loss_core_train_pool = torch.tensor(0.0, device=device)
         loss_mixed_train_pool = torch.tensor(0.0, device=device)
+        loss_irrelevant_neurons_train_pool = torch.tensor(0.0, device=device)
 
     del avg_rel_mask_spur
 
@@ -366,6 +391,7 @@ def calculate_regularization_value(
         len(spur_spec_neurons)
         + len(mixed_spec_neurons)
         + len(core_spec_neurons)
+        + len(irrelevant_neurons)
         == rel_masks_spur.shape[1]
     )
     
@@ -374,10 +400,12 @@ def calculate_regularization_value(
         "spur contribution": loss_spur_pos_samples + loss_spur_train_pool,
         "core contribution": loss_core_pos_samples + loss_core_train_pool,
         "mixed contribution": loss_mixed_pos_samples + loss_mixed_train_pool,
+        "irrelevant neurons contribution": loss_irrelevant_neurons_pos_samples + loss_irrelevant_neurons_train_pool,
 
         "n_spur": len(spur_spec_neurons),
         "n_core": len(core_spec_neurons),
         "n_mixed": len(mixed_spec_neurons),
+        "n_irrelevant": len(irrelevant_neurons),
         "n_total": rel_masks_spur.shape[1],
     }
 
@@ -385,48 +413,98 @@ def print_contribution_table(
     spur_contribution,
     core_contribution,
     mixed_contribution,
+    irrelevant_contribution,
     total_contribution,
     spur_neuron_count,
     mixed_neuron_count,
     core_neuron_count,
+    irrelevant_neuron_count,
     total_neuron_count,
+    n_channels=2048,
 ):
+    # ----- SCORE penalty fractions -----
     if total_contribution == 0:
         spur_fraction = 0.0
         mixed_fraction = 0.0
         core_fraction = 0.0
+        irrelevant_fraction = 0.0
     else:
         spur_fraction = spur_contribution / total_contribution
         mixed_fraction = mixed_contribution / total_contribution
         core_fraction = core_contribution / total_contribution
+        irrelevant_fraction = irrelevant_contribution / total_contribution
+
+    # ----- Neuron statistics -----
+    if total_neuron_count == 0:
+        print("No neuron statistics available.")
+        return
+
+    n_analyzed_batches = total_neuron_count / n_channels
+
+    avg_spur_neurons = spur_neuron_count / n_analyzed_batches
+    avg_mixed_neurons = mixed_neuron_count / n_analyzed_batches
+    avg_core_neurons = core_neuron_count / n_analyzed_batches
+    avg_irrelevant_neurons = irrelevant_neuron_count / n_analyzed_batches
 
     spur_neuron_pct = 100 * spur_neuron_count / total_neuron_count
     mixed_neuron_pct = 100 * mixed_neuron_count / total_neuron_count
     core_neuron_pct = 100 * core_neuron_count / total_neuron_count
+    irrelevant_neuron_pct = 100 * irrelevant_neuron_count / total_neuron_count
 
     spur_penalty_pct = 100 * spur_fraction
     mixed_penalty_pct = 100 * mixed_fraction
     core_penalty_pct = 100 * core_fraction
-
-    print(f"{'Neuron type':<25} {'% neurons':>12} {'% SCORE penalty':>18}")
-    print("-" * 57)
+    irrelevant_penalty_pct = 100 * irrelevant_fraction
 
     print(
-        f"{'Spurious-specialized':<25} "
-        f"{spur_neuron_pct:>11.1f}% "
+        f"{'Neuron type':<25}"
+        f"{'Avg # neurons':>15}"
+        f"{'% neurons':>12}"
+        f"{'SCORE penalty':>18}"
+        f"{'% SCORE penalty':>18}"
+    )
+    print("-" * 88)
+
+    print(
+        f"{'Spurious-specialized':<25}"
+        f"{avg_spur_neurons:>15.1f}"
+        f"{spur_neuron_pct:>11.1f}%"
+        f"{spur_contribution:>18.6g}"
         f"{spur_penalty_pct:>17.1f}%"
     )
 
     print(
-        f"{'Mixed':<25} "
-        f"{mixed_neuron_pct:>11.1f}% "
+        f"{'Mixed':<25}"
+        f"{avg_mixed_neurons:>15.1f}"
+        f"{mixed_neuron_pct:>11.1f}%"
+        f"{mixed_contribution:>18.6g}"
         f"{mixed_penalty_pct:>17.1f}%"
     )
 
     print(
-        f"{'Core-specialized':<25} "
-        f"{core_neuron_pct:>11.1f}% "
+        f"{'Core-specialized':<25}"
+        f"{avg_core_neurons:>15.1f}"
+        f"{core_neuron_pct:>11.1f}%"
+        f"{core_contribution:>18.6g}"
         f"{core_penalty_pct:>17.1f}%"
+    )
+
+    print(
+        f"{'Irrelevant':<25}"
+        f"{avg_irrelevant_neurons:>15.1f}"
+        f"{irrelevant_neuron_pct:>11.1f}%"
+        f"{irrelevant_contribution:>18.6g}"
+        f"{irrelevant_penalty_pct:>17.1f}%"
+    )
+
+    print("-" * 88)
+
+    print(
+        f"{'Total':<25}"
+        f"{n_channels:>15}"
+        f"{100:>11.1f}%"
+        f"{total_contribution:>18.6g}"
+        f"{(100.0 if total_contribution > 0 else 0.0):>17.1f}%"
     )
 
 
@@ -535,11 +613,13 @@ def main(
     spur_contribution = 0.0
     mixed_contribution = 0.0
     core_contribution = 0.0
+    irrelevant_neurons_contribution = 0.0
     total_contribution = 0.0
 
     spur_neuron_count = 0
     mixed_neuron_count = 0
     core_neuron_count = 0
+    irrelevant_neuron_count = 0
     total_neuron_count = 0
  
     for epoch in range(epochs_total):
@@ -554,11 +634,13 @@ def main(
         epoch_spur_contribution = 0.0
         epoch_mixed_contribution = 0.0
         epoch_core_contribution = 0.0
+        epoch_irrelevant_neurons_contribution = 0.0
         epoch_total_contribution = 0.0
 
         epoch_spur_neuron_count = 0
         epoch_mixed_neuron_count = 0
         epoch_core_neuron_count = 0
+        epoch_irrelevant_neuron_count = 0
         epoch_total_neuron_count = 0
 
 
@@ -589,10 +671,12 @@ def main(
                 epoch_spur_contribution += loss_dict["spur contribution"].item()
                 epoch_core_contribution += loss_dict["core contribution"].item()
                 epoch_mixed_contribution += loss_dict["mixed contribution"].item()
+                epoch_irrelevant_neurons_contribution += loss_dict["irrelevant neurons contribution"].item()
 
                 epoch_spur_neuron_count += loss_dict["n_spur"]
                 epoch_mixed_neuron_count += loss_dict["n_mixed"]
                 epoch_core_neuron_count += loss_dict["n_core"]
+                epoch_irrelevant_neuron_count += loss_dict["n_irrelevant"]
                 epoch_total_neuron_count += loss_dict["n_total"]
 
                 regularization_term_value = loss_dict["selected loss"]
@@ -600,10 +684,12 @@ def main(
                 spur_contribution += loss_dict["spur contribution"].item()
                 core_contribution += loss_dict["core contribution"].item()
                 mixed_contribution += loss_dict["mixed contribution"].item()
+                irrelevant_neurons_contribution += loss_dict["irrelevant neurons contribution"].item()
 
                 spur_neuron_count += loss_dict["n_spur"]
                 mixed_neuron_count += loss_dict["n_mixed"]
                 core_neuron_count += loss_dict["n_core"]
+                irrelevant_neuron_count += loss_dict["n_irrelevant"]
                 total_neuron_count += loss_dict["n_total"]
                 
                 total = (
@@ -640,10 +726,12 @@ def main(
                 epoch_spur_contribution,
                 epoch_core_contribution,
                 epoch_mixed_contribution,
+                epoch_irrelevant_neurons_contribution,
                 epoch_total_contribution,
                 epoch_spur_neuron_count,
                 epoch_mixed_neuron_count,
                 epoch_core_neuron_count,
+                epoch_irrelevant_neuron_count,
                 epoch_total_neuron_count,
             )
 
@@ -662,10 +750,12 @@ def main(
         spur_contribution,
         core_contribution,
         mixed_contribution,
+        irrelevant_neurons_contribution,
         total_contribution,
         spur_neuron_count,
         mixed_neuron_count,
         core_neuron_count,
+        irrelevant_neuron_count,
         total_neuron_count,
     )
     print("Training complete")
