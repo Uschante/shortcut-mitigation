@@ -1,0 +1,1311 @@
+/mnt/nfs/home/ushakovt/shortcut-mitigation/.venv/bin/python
+Python 3.12.13
+CUDA available: True
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Train dataset size: 500
+data len:  740
+data len:  7564
+==============================
+PREFERENCE SCORE THRESHOLD: 0.2
+===============================
+Epoch: 1, Loss: 205.75758257011572, CE Loss: 0.6848934590816498
+Regularizer Term Value: 205.07269790318483
+Average number of selected spurious-specialized neurons per batch: 266.9166666666667
+mean_accuracy: 0.411
+worst_accuracy: 0.116
+accuracy_0_0: 0.116
+accuracy_0_1: 0.440
+accuracy_1_0: 0.920
+accuracy_1_1: 0.938
+===============================
+Epoch: 2, Loss: 0.6791380494832993, CE Loss: 0.6545165181159973
+Regularizer Term Value: 0.02462153054269341
+Average number of selected spurious-specialized neurons per batch: 19.75
+mean_accuracy: 0.461
+worst_accuracy: 0.111
+accuracy_0_0: 0.111
+accuracy_0_1: 0.566
+accuracy_1_0: 0.948
+accuracy_1_1: 0.965
+===============================
+Epoch: 3, Loss: 0.6539164334535599, CE Loss: 0.5882543548941612
+Regularizer Term Value: 0.06566208647564054
+Average number of selected spurious-specialized neurons per batch: 23.666666666666668
+mean_accuracy: 0.655
+worst_accuracy: 0.376
+accuracy_0_0: 0.376
+accuracy_0_1: 0.826
+accuracy_1_0: 0.888
+accuracy_1_1: 0.922
+===============================
+Epoch: 4, Loss: 0.5575374638040861, CE Loss: 0.5132799968123436
+Regularizer Term Value: 0.04425746489626666
+Average number of selected spurious-specialized neurons per batch: 12.083333333333334
+mean_accuracy: 0.765
+worst_accuracy: 0.618
+accuracy_0_0: 0.618
+accuracy_0_1: 0.965
+accuracy_1_0: 0.698
+accuracy_1_1: 0.727
+===============================
+Epoch: 5, Loss: 0.5045136933525404, CE Loss: 0.4868771309653918
+Regularizer Term Value: 0.017636564560234547
+Average number of selected spurious-specialized neurons per batch: 9.25
+mean_accuracy: 0.772
+worst_accuracy: 0.601
+accuracy_0_0: 0.601
+accuracy_0_1: 0.958
+accuracy_1_0: 0.781
+accuracy_1_1: 0.794
+===============================
+Epoch: 6, Loss: 0.4457741007208824, CE Loss: 0.4352274586757024
+Regularizer Term Value: 0.01054664266606172
+Average number of selected spurious-specialized neurons per batch: 14.0
+mean_accuracy: 0.729
+worst_accuracy: 0.465
+accuracy_0_0: 0.465
+accuracy_0_1: 0.923
+accuracy_1_0: 0.894
+accuracy_1_1: 0.920
+===============================
+Epoch: 7, Loss: 0.4516565725207329, CE Loss: 0.43422480175892514
+Regularizer Term Value: 0.01743177076180776
+Average number of selected spurious-specialized neurons per batch: 5.0
+mean_accuracy: 0.759
+worst_accuracy: 0.522
+accuracy_0_0: 0.522
+accuracy_0_1: 0.961
+accuracy_1_0: 0.856
+accuracy_1_1: 0.890
+===============================
+Epoch: 8, Loss: 0.3997869888941447, CE Loss: 0.3997869888941447
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.703
+worst_accuracy: 0.408
+accuracy_0_0: 0.408
+accuracy_0_1: 0.897
+accuracy_1_0: 0.938
+accuracy_1_1: 0.950
+===============================
+Epoch: 9, Loss: 0.435798982779185, CE Loss: 0.435798982779185
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.806
+worst_accuracy: 0.636
+accuracy_0_0: 0.721
+accuracy_0_1: 0.996
+accuracy_1_0: 0.636
+accuracy_1_1: 0.661
+===============================
+Epoch: 10, Loss: 0.39422354847192764, CE Loss: 0.39422354847192764
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.765
+worst_accuracy: 0.543
+accuracy_0_0: 0.543
+accuracy_0_1: 0.956
+accuracy_1_0: 0.860
+accuracy_1_1: 0.883
+===============================
+Epoch: 11, Loss: 0.3737601513663928, CE Loss: 0.3737601513663928
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.793
+worst_accuracy: 0.635
+accuracy_0_0: 0.635
+accuracy_0_1: 0.994
+accuracy_1_0: 0.753
+accuracy_1_1: 0.762
+===============================
+Epoch: 12, Loss: 0.3452664452294509, CE Loss: 0.3452664452294509
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.798
+worst_accuracy: 0.614
+accuracy_0_0: 0.614
+accuracy_0_1: 0.995
+accuracy_1_0: 0.808
+accuracy_1_1: 0.832
+===============================
+Epoch: 13, Loss: 0.4099387874205907, CE Loss: 0.3464504654208819
+Regularizer Term Value: 0.06348832187359221
+Average number of selected spurious-specialized neurons per batch: 21.333333333333332
+mean_accuracy: 0.804
+worst_accuracy: 0.643
+accuracy_0_0: 0.643
+accuracy_0_1: 0.994
+accuracy_1_0: 0.785
+accuracy_1_1: 0.800
+===============================
+Epoch: 14, Loss: 0.35239076614379883, CE Loss: 0.3350473965207736
+Regularizer Term Value: 0.017343368943935882
+Average number of selected spurious-specialized neurons per batch: 9.083333333333334
+mean_accuracy: 0.804
+worst_accuracy: 0.656
+accuracy_0_0: 0.656
+accuracy_0_1: 0.997
+accuracy_1_0: 0.762
+accuracy_1_1: 0.770
+===============================
+Epoch: 15, Loss: 0.33720018714666367, CE Loss: 0.3199247941374779
+Regularizer Term Value: 0.017275393300224096
+Average number of selected spurious-specialized neurons per batch: 20.0
+mean_accuracy: 0.744
+worst_accuracy: 0.467
+accuracy_0_0: 0.467
+accuracy_0_1: 0.965
+accuracy_1_0: 0.900
+accuracy_1_1: 0.912
+===============================
+Epoch: 16, Loss: 0.3553454702099164, CE Loss: 0.34651215746998787
+Regularizer Term Value: 0.00883331000538116
+Average number of selected spurious-specialized neurons per batch: 24.333333333333332
+mean_accuracy: 0.711
+worst_accuracy: 0.399
+accuracy_0_0: 0.399
+accuracy_0_1: 0.927
+accuracy_1_0: 0.942
+accuracy_1_1: 0.952
+===============================
+Epoch: 17, Loss: 0.3271696865558624, CE Loss: 0.32679440453648567
+Regularizer Term Value: 0.0003752840311565346
+Average number of selected spurious-specialized neurons per batch: 15.5
+mean_accuracy: 0.818
+worst_accuracy: 0.616
+accuracy_0_0: 0.762
+accuracy_0_1: 1.000
+accuracy_1_0: 0.623
+accuracy_1_1: 0.616
+===============================
+Epoch: 18, Loss: 0.3241632357239723, CE Loss: 0.3148435540497303
+Regularizer Term Value: 0.009319682482858601
+Average number of selected spurious-specialized neurons per batch: 10.25
+mean_accuracy: 0.781
+worst_accuracy: 0.547
+accuracy_0_0: 0.547
+accuracy_0_1: 0.981
+accuracy_1_0: 0.882
+accuracy_1_1: 0.910
+===============================
+Epoch: 19, Loss: 0.2656896685560544, CE Loss: 0.26555294170975685
+Regularizer Term Value: 0.00013672286752353102
+Average number of selected spurious-specialized neurons per batch: 12.583333333333334
+mean_accuracy: 0.790
+worst_accuracy: 0.623
+accuracy_0_0: 0.623
+accuracy_0_1: 0.997
+accuracy_1_0: 0.765
+accuracy_1_1: 0.766
+===============================
+Epoch: 20, Loss: 0.2865695270399253, CE Loss: 0.27918340265750885
+Regularizer Term Value: 0.007386123439613905
+Average number of selected spurious-specialized neurons per batch: 7.916666666666667
+mean_accuracy: 0.791
+worst_accuracy: 0.595
+accuracy_0_0: 0.595
+accuracy_0_1: 0.979
+accuracy_1_0: 0.837
+accuracy_1_1: 0.867
+===============================
+Epoch: 21, Loss: 0.2491284360488256, CE Loss: 0.2491284360488256
+mean_accuracy: 0.802
+worst_accuracy: 0.641
+accuracy_0_0: 0.641
+accuracy_0_1: 0.999
+accuracy_1_0: 0.763
+accuracy_1_1: 0.799
+===============================
+Epoch: 22, Loss: 0.2963159456849098, CE Loss: 0.2963159456849098
+mean_accuracy: 0.802
+worst_accuracy: 0.639
+accuracy_0_0: 0.639
+accuracy_0_1: 0.988
+accuracy_1_0: 0.780
+accuracy_1_1: 0.827
+===============================
+Epoch: 23, Loss: 0.3213590830564499, CE Loss: 0.3213590830564499
+mean_accuracy: 0.774
+worst_accuracy: 0.550
+accuracy_0_0: 0.550
+accuracy_0_1: 0.987
+accuracy_1_0: 0.843
+accuracy_1_1: 0.853
+===============================
+Epoch: 24, Loss: 0.2392503855129083, CE Loss: 0.2392503855129083
+mean_accuracy: 0.760
+worst_accuracy: 0.500
+accuracy_0_0: 0.500
+accuracy_0_1: 0.973
+accuracy_1_0: 0.886
+accuracy_1_1: 0.916
+===============================
+Epoch: 25, Loss: 0.2713733799755573, CE Loss: 0.2713733799755573
+mean_accuracy: 0.746
+worst_accuracy: 0.445
+accuracy_0_0: 0.445
+accuracy_0_1: 0.972
+accuracy_1_0: 0.936
+accuracy_1_1: 0.952
+===============================
+Epoch: 26, Loss: 0.28350671629110974, CE Loss: 0.28350671629110974
+mean_accuracy: 0.785
+worst_accuracy: 0.587
+accuracy_0_0: 0.587
+accuracy_0_1: 0.976
+accuracy_1_0: 0.832
+accuracy_1_1: 0.850
+===============================
+Epoch: 27, Loss: 0.21706376100579897, CE Loss: 0.21706376100579897
+mean_accuracy: 0.823
+worst_accuracy: 0.564
+accuracy_0_0: 0.803
+accuracy_0_1: 1.000
+accuracy_1_0: 0.564
+accuracy_1_1: 0.564
+===============================
+Epoch: 28, Loss: 0.2885095688203971, CE Loss: 0.2885095688203971
+mean_accuracy: 0.809
+worst_accuracy: 0.594
+accuracy_0_0: 0.751
+accuracy_0_1: 0.997
+accuracy_1_0: 0.594
+accuracy_1_1: 0.619
+===============================
+Epoch: 29, Loss: 0.27954082439343136, CE Loss: 0.27954082439343136
+mean_accuracy: 0.714
+worst_accuracy: 0.415
+accuracy_0_0: 0.415
+accuracy_0_1: 0.913
+accuracy_1_0: 0.944
+accuracy_1_1: 0.962
+===============================
+Epoch: 30, Loss: 0.2300247090558211, CE Loss: 0.2300247090558211
+mean_accuracy: 0.797
+worst_accuracy: 0.616
+accuracy_0_0: 0.616
+accuracy_0_1: 0.993
+accuracy_1_0: 0.809
+accuracy_1_1: 0.821
+===============================
+Epoch: 31, Loss: 0.18229919796188673, CE Loss: 0.18229919796188673
+mean_accuracy: 0.825
+worst_accuracy: 0.676
+accuracy_0_0: 0.742
+accuracy_0_1: 0.999
+accuracy_1_0: 0.676
+accuracy_1_1: 0.706
+===============================
+Epoch: 32, Loss: 0.1906232244024674, CE Loss: 0.1906232244024674
+mean_accuracy: 0.817
+worst_accuracy: 0.706
+accuracy_0_0: 0.706
+accuracy_0_1: 0.996
+accuracy_1_0: 0.714
+accuracy_1_1: 0.742
+===============================
+Epoch: 33, Loss: 0.21193003778656325, CE Loss: 0.21193003778656325
+mean_accuracy: 0.792
+worst_accuracy: 0.611
+accuracy_0_0: 0.611
+accuracy_0_1: 0.980
+accuracy_1_0: 0.807
+accuracy_1_1: 0.837
+===============================
+Epoch: 34, Loss: 0.16362808148066202, CE Loss: 0.16362808148066202
+mean_accuracy: 0.802
+worst_accuracy: 0.647
+accuracy_0_0: 0.647
+accuracy_0_1: 0.992
+accuracy_1_0: 0.771
+accuracy_1_1: 0.792
+===============================
+Epoch: 35, Loss: 0.17024909208218256, CE Loss: 0.17024909208218256
+mean_accuracy: 0.808
+worst_accuracy: 0.624
+accuracy_0_0: 0.738
+accuracy_0_1: 0.995
+accuracy_1_0: 0.624
+accuracy_1_1: 0.625
+===============================
+Epoch: 36, Loss: 0.17703595819572607, CE Loss: 0.17703595819572607
+mean_accuracy: 0.753
+worst_accuracy: 0.504
+accuracy_0_0: 0.504
+accuracy_0_1: 0.969
+accuracy_1_0: 0.855
+accuracy_1_1: 0.883
+===============================
+Epoch: 37, Loss: 0.15916992040971914, CE Loss: 0.15916992040971914
+mean_accuracy: 0.767
+worst_accuracy: 0.541
+accuracy_0_0: 0.541
+accuracy_0_1: 0.984
+accuracy_1_0: 0.830
+accuracy_1_1: 0.838
+===============================
+Epoch: 38, Loss: 0.36026914417743683, CE Loss: 0.36026914417743683
+mean_accuracy: 0.788
+worst_accuracy: 0.580
+accuracy_0_0: 0.580
+accuracy_0_1: 0.987
+accuracy_1_0: 0.843
+accuracy_1_1: 0.864
+===============================
+Epoch: 39, Loss: 0.3563209983209769, CE Loss: 0.3563209983209769
+mean_accuracy: 0.800
+worst_accuracy: 0.621
+accuracy_0_0: 0.621
+accuracy_0_1: 0.994
+accuracy_1_0: 0.809
+accuracy_1_1: 0.825
+===============================
+Epoch: 40, Loss: 0.3034459774692853, CE Loss: 0.3034459774692853
+mean_accuracy: 0.725
+worst_accuracy: 0.414
+accuracy_0_0: 0.414
+accuracy_0_1: 0.946
+accuracy_1_0: 0.945
+accuracy_1_1: 0.955
+===============================
+Epoch: 41, Loss: 0.26271191239356995, CE Loss: 0.26271191239356995
+mean_accuracy: 0.808
+worst_accuracy: 0.664
+accuracy_0_0: 0.664
+accuracy_0_1: 0.997
+accuracy_1_0: 0.753
+accuracy_1_1: 0.780
+===============================
+Epoch: 42, Loss: 0.1970044324795405, CE Loss: 0.1970044324795405
+mean_accuracy: 0.795
+worst_accuracy: 0.594
+accuracy_0_0: 0.594
+accuracy_0_1: 0.993
+accuracy_1_0: 0.842
+accuracy_1_1: 0.860
+===============================
+Epoch: 43, Loss: 0.14840354025363922, CE Loss: 0.14840354025363922
+mean_accuracy: 0.744
+worst_accuracy: 0.454
+accuracy_0_0: 0.454
+accuracy_0_1: 0.964
+accuracy_1_0: 0.923
+accuracy_1_1: 0.942
+===============================
+Epoch: 44, Loss: 0.15630832935372987, CE Loss: 0.15630832935372987
+mean_accuracy: 0.790
+worst_accuracy: 0.579
+accuracy_0_0: 0.579
+accuracy_0_1: 0.987
+accuracy_1_0: 0.843
+accuracy_1_1: 0.886
+===============================
+Epoch: 45, Loss: 0.12783298455178738, CE Loss: 0.12783298455178738
+mean_accuracy: 0.808
+worst_accuracy: 0.667
+accuracy_0_0: 0.667
+accuracy_0_1: 0.979
+accuracy_1_0: 0.783
+accuracy_1_1: 0.801
+Best worst_group accuracy: 0.706
+Training complete
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Train dataset size: 500
+data len:  740
+data len:  7564
+==============================
+PREFERENCE SCORE THRESHOLD: 0.33
+===============================
+Epoch: 1, Loss: 187.326002428929, CE Loss: 0.690091868241628
+Regularizer Term Value: 186.63591929352455
+Average number of selected spurious-specialized neurons per batch: 242.66666666666666
+mean_accuracy: 0.253
+worst_accuracy: 0.015
+accuracy_0_0: 0.015
+accuracy_0_1: 0.081
+accuracy_1_0: 0.999
+accuracy_1_1: 0.995
+===============================
+Epoch: 2, Loss: 0.6943198094765345, CE Loss: 0.6647403587897619
+Regularizer Term Value: 0.029579446651041508
+Average number of selected spurious-specialized neurons per batch: 39.333333333333336
+mean_accuracy: 0.415
+worst_accuracy: 0.085
+accuracy_0_0: 0.085
+accuracy_0_1: 0.461
+accuracy_1_0: 0.968
+accuracy_1_1: 0.978
+===============================
+Epoch: 3, Loss: 0.5835040857394537, CE Loss: 0.5835040857394537
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.787
+worst_accuracy: 0.629
+accuracy_0_0: 0.689
+accuracy_0_1: 0.983
+accuracy_1_0: 0.629
+accuracy_1_1: 0.660
+===============================
+Epoch: 4, Loss: 0.4916789308190346, CE Loss: 0.4916789308190346
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.807
+worst_accuracy: 0.423
+accuracy_0_0: 0.842
+accuracy_0_1: 0.996
+accuracy_1_0: 0.423
+accuracy_1_1: 0.424
+===============================
+Epoch: 5, Loss: 0.5101822664340337, CE Loss: 0.5101822664340337
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.763
+worst_accuracy: 0.547
+accuracy_0_0: 0.547
+accuracy_0_1: 0.950
+accuracy_1_0: 0.859
+accuracy_1_1: 0.870
+===============================
+Epoch: 6, Loss: 0.42918968697388965, CE Loss: 0.42918968697388965
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.733
+worst_accuracy: 0.464
+accuracy_0_0: 0.464
+accuracy_0_1: 0.932
+accuracy_1_0: 0.912
+accuracy_1_1: 0.922
+===============================
+Epoch: 7, Loss: 0.39860287805398303, CE Loss: 0.39860287805398303
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.789
+worst_accuracy: 0.607
+accuracy_0_0: 0.607
+accuracy_0_1: 0.987
+accuracy_1_0: 0.808
+accuracy_1_1: 0.804
+===============================
+Epoch: 8, Loss: 0.3817535812656085, CE Loss: 0.3817535812656085
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.701
+worst_accuracy: 0.396
+accuracy_0_0: 0.396
+accuracy_0_1: 0.900
+accuracy_1_0: 0.951
+accuracy_1_1: 0.959
+===============================
+Epoch: 9, Loss: 0.39627106487751007, CE Loss: 0.39627106487751007
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.779
+worst_accuracy: 0.562
+accuracy_0_0: 0.562
+accuracy_0_1: 0.984
+accuracy_1_0: 0.849
+accuracy_1_1: 0.859
+===============================
+Epoch: 10, Loss: 0.3840256879727046, CE Loss: 0.3840256879727046
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.812
+worst_accuracy: 0.691
+accuracy_0_0: 0.691
+accuracy_0_1: 0.990
+accuracy_1_0: 0.734
+accuracy_1_1: 0.755
+===============================
+Epoch: 11, Loss: 0.39477601150671643, CE Loss: 0.3703782657782237
+Regularizer Term Value: 0.024397748212019604
+Average number of selected spurious-specialized neurons per batch: 6.083333333333333
+mean_accuracy: 0.774
+worst_accuracy: 0.537
+accuracy_0_0: 0.537
+accuracy_0_1: 0.982
+accuracy_1_0: 0.878
+accuracy_1_1: 0.881
+===============================
+Epoch: 12, Loss: 0.33075028161207837, CE Loss: 0.33075028161207837
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.795
+worst_accuracy: 0.596
+accuracy_0_0: 0.596
+accuracy_0_1: 0.994
+accuracy_1_0: 0.838
+accuracy_1_1: 0.850
+===============================
+Epoch: 13, Loss: 0.3878224343061447, CE Loss: 0.33294769128163654
+Regularizer Term Value: 0.054874742128352715
+Average number of selected spurious-specialized neurons per batch: 21.25
+mean_accuracy: 0.806
+worst_accuracy: 0.640
+accuracy_0_0: 0.640
+accuracy_0_1: 0.996
+accuracy_1_0: 0.790
+accuracy_1_1: 0.821
+===============================
+Epoch: 14, Loss: 0.32564399639765423, CE Loss: 0.32564399639765423
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.779
+worst_accuracy: 0.565
+accuracy_0_0: 0.565
+accuracy_0_1: 0.971
+accuracy_1_0: 0.858
+accuracy_1_1: 0.879
+===============================
+Epoch: 15, Loss: 0.30394380042950314, CE Loss: 0.30394380042950314
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.738
+worst_accuracy: 0.430
+accuracy_0_0: 0.430
+accuracy_0_1: 0.967
+accuracy_1_0: 0.943
+accuracy_1_1: 0.948
+===============================
+Epoch: 16, Loss: 0.3241731139520804, CE Loss: 0.32294467960794765
+Regularizer Term Value: 0.0012284344411455095
+Average number of selected spurious-specialized neurons per batch: 4.416666666666667
+mean_accuracy: 0.681
+worst_accuracy: 0.366
+accuracy_0_0: 0.366
+accuracy_0_1: 0.871
+accuracy_1_0: 0.964
+accuracy_1_1: 0.973
+===============================
+Epoch: 17, Loss: 0.3966951419909795, CE Loss: 0.3966951419909795
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.749
+worst_accuracy: 0.481
+accuracy_0_0: 0.481
+accuracy_0_1: 0.946
+accuracy_1_0: 0.931
+accuracy_1_1: 0.938
+===============================
+Epoch: 18, Loss: 0.3058713600039482, CE Loss: 0.3056296433011691
+Regularizer Term Value: 0.0002417173624659578
+Average number of selected spurious-specialized neurons per batch: 7.0
+mean_accuracy: 0.800
+worst_accuracy: 0.613
+accuracy_0_0: 0.613
+accuracy_0_1: 0.996
+accuracy_1_0: 0.822
+accuracy_1_1: 0.837
+===============================
+Epoch: 19, Loss: 0.3656952418386936, CE Loss: 0.30504856755336124
+Regularizer Term Value: 0.060646673936086394
+Average number of selected spurious-specialized neurons per batch: 16.5
+mean_accuracy: 0.835
+worst_accuracy: 0.551
+accuracy_0_0: 0.832
+accuracy_0_1: 1.000
+accuracy_1_0: 0.551
+accuracy_1_1: 0.572
+===============================
+Epoch: 20, Loss: 0.3523370288312435, CE Loss: 0.35202517981330556
+Regularizer Term Value: 0.0003118496194171409
+Average number of selected spurious-specialized neurons per batch: 4.083333333333333
+mean_accuracy: 0.744
+worst_accuracy: 0.447
+accuracy_0_0: 0.447
+accuracy_0_1: 0.969
+accuracy_1_0: 0.928
+accuracy_1_1: 0.943
+===============================
+Epoch: 21, Loss: 0.2853305662671725, CE Loss: 0.2853305662671725
+mean_accuracy: 0.815
+worst_accuracy: 0.667
+accuracy_0_0: 0.667
+accuracy_0_1: 0.996
+accuracy_1_0: 0.782
+accuracy_1_1: 0.808
+===============================
+Epoch: 22, Loss: 0.2776433291534583, CE Loss: 0.2776433291534583
+mean_accuracy: 0.768
+worst_accuracy: 0.517
+accuracy_0_0: 0.517
+accuracy_0_1: 0.975
+accuracy_1_0: 0.894
+accuracy_1_1: 0.907
+===============================
+Epoch: 23, Loss: 0.2518884850045045, CE Loss: 0.2518884850045045
+mean_accuracy: 0.777
+worst_accuracy: 0.535
+accuracy_0_0: 0.535
+accuracy_0_1: 0.988
+accuracy_1_0: 0.880
+accuracy_1_1: 0.898
+===============================
+Epoch: 24, Loss: 0.2197522558271885, CE Loss: 0.2197522558271885
+mean_accuracy: 0.745
+worst_accuracy: 0.466
+accuracy_0_0: 0.466
+accuracy_0_1: 0.944
+accuracy_1_0: 0.938
+accuracy_1_1: 0.955
+===============================
+Epoch: 25, Loss: 0.24058225999275842, CE Loss: 0.24058225999275842
+mean_accuracy: 0.784
+worst_accuracy: 0.568
+accuracy_0_0: 0.568
+accuracy_0_1: 0.969
+accuracy_1_0: 0.871
+accuracy_1_1: 0.903
+===============================
+Epoch: 26, Loss: 0.2540099658071995, CE Loss: 0.2540099658071995
+mean_accuracy: 0.844
+worst_accuracy: 0.490
+accuracy_0_0: 0.888
+accuracy_0_1: 0.999
+accuracy_1_0: 0.490
+accuracy_1_1: 0.510
+===============================
+Epoch: 27, Loss: 0.3346748339633147, CE Loss: 0.3346748339633147
+mean_accuracy: 0.815
+worst_accuracy: 0.701
+accuracy_0_0: 0.701
+accuracy_0_1: 0.995
+accuracy_1_0: 0.720
+accuracy_1_1: 0.745
+===============================
+Epoch: 28, Loss: 0.31900012741486233, CE Loss: 0.31900012741486233
+mean_accuracy: 0.732
+worst_accuracy: 0.424
+accuracy_0_0: 0.424
+accuracy_0_1: 0.949
+accuracy_1_0: 0.949
+accuracy_1_1: 0.965
+===============================
+Epoch: 29, Loss: 0.22284056370457014, CE Loss: 0.22284056370457014
+mean_accuracy: 0.768
+worst_accuracy: 0.510
+accuracy_0_0: 0.510
+accuracy_0_1: 0.968
+accuracy_1_0: 0.918
+accuracy_1_1: 0.939
+===============================
+Epoch: 30, Loss: 0.19874780625104904, CE Loss: 0.19874780625104904
+mean_accuracy: 0.754
+worst_accuracy: 0.465
+accuracy_0_0: 0.465
+accuracy_0_1: 0.979
+accuracy_1_0: 0.922
+accuracy_1_1: 0.937
+===============================
+Epoch: 31, Loss: 0.16619308665394783, CE Loss: 0.16619308665394783
+mean_accuracy: 0.818
+worst_accuracy: 0.678
+accuracy_0_0: 0.678
+accuracy_0_1: 0.995
+accuracy_1_0: 0.775
+accuracy_1_1: 0.800
+===============================
+Epoch: 32, Loss: 0.16738943879803023, CE Loss: 0.16738943879803023
+mean_accuracy: 0.819
+worst_accuracy: 0.629
+accuracy_0_0: 0.761
+accuracy_0_1: 0.991
+accuracy_1_0: 0.629
+accuracy_1_1: 0.655
+===============================
+Epoch: 33, Loss: 0.2598541621118784, CE Loss: 0.2598541621118784
+mean_accuracy: 0.725
+worst_accuracy: 0.446
+accuracy_0_0: 0.446
+accuracy_0_1: 0.922
+accuracy_1_0: 0.921
+accuracy_1_1: 0.943
+===============================
+Epoch: 34, Loss: 0.21772207381824651, CE Loss: 0.21772207381824651
+mean_accuracy: 0.787
+worst_accuracy: 0.585
+accuracy_0_0: 0.585
+accuracy_0_1: 0.979
+accuracy_1_0: 0.841
+accuracy_1_1: 0.864
+===============================
+Epoch: 35, Loss: 0.17867625753084818, CE Loss: 0.17867625753084818
+mean_accuracy: 0.811
+worst_accuracy: 0.695
+accuracy_0_0: 0.695
+accuracy_0_1: 0.995
+accuracy_1_0: 0.706
+accuracy_1_1: 0.739
+===============================
+Epoch: 36, Loss: 0.24607105056444803, CE Loss: 0.24607105056444803
+mean_accuracy: 0.724
+worst_accuracy: 0.415
+accuracy_0_0: 0.415
+accuracy_0_1: 0.936
+accuracy_1_0: 0.957
+accuracy_1_1: 0.970
+===============================
+Epoch: 37, Loss: 0.19134149265786013, CE Loss: 0.19134149265786013
+mean_accuracy: 0.764
+worst_accuracy: 0.491
+accuracy_0_0: 0.491
+accuracy_0_1: 0.987
+accuracy_1_0: 0.899
+accuracy_1_1: 0.926
+===============================
+Epoch: 38, Loss: 0.1779978939642509, CE Loss: 0.1779978939642509
+mean_accuracy: 0.784
+worst_accuracy: 0.568
+accuracy_0_0: 0.568
+accuracy_0_1: 0.983
+accuracy_1_0: 0.841
+accuracy_1_1: 0.884
+===============================
+Epoch: 39, Loss: 0.1561088152229786, CE Loss: 0.1561088152229786
+mean_accuracy: 0.708
+worst_accuracy: 0.412
+accuracy_0_0: 0.412
+accuracy_0_1: 0.898
+accuracy_1_0: 0.954
+accuracy_1_1: 0.963
+===============================
+Epoch: 40, Loss: 0.14766267004112402, CE Loss: 0.14766267004112402
+mean_accuracy: 0.769
+worst_accuracy: 0.508
+accuracy_0_0: 0.508
+accuracy_0_1: 0.981
+accuracy_1_0: 0.903
+accuracy_1_1: 0.924
+===============================
+Epoch: 41, Loss: 0.1563357152044773, CE Loss: 0.1563357152044773
+mean_accuracy: 0.801
+worst_accuracy: 0.613
+accuracy_0_0: 0.613
+accuracy_0_1: 0.991
+accuracy_1_0: 0.832
+accuracy_1_1: 0.855
+===============================
+Epoch: 42, Loss: 0.1756477691233158, CE Loss: 0.1756477691233158
+mean_accuracy: 0.756
+worst_accuracy: 0.484
+accuracy_0_0: 0.484
+accuracy_0_1: 0.958
+accuracy_1_0: 0.931
+accuracy_1_1: 0.950
+===============================
+Epoch: 43, Loss: 0.15727279894053936, CE Loss: 0.15727279894053936
+mean_accuracy: 0.750
+worst_accuracy: 0.451
+accuracy_0_0: 0.451
+accuracy_0_1: 0.979
+accuracy_1_0: 0.928
+accuracy_1_1: 0.954
+===============================
+Epoch: 44, Loss: 0.11176111207654078, CE Loss: 0.11176111207654078
+mean_accuracy: 0.760
+worst_accuracy: 0.497
+accuracy_0_0: 0.497
+accuracy_0_1: 0.973
+accuracy_1_0: 0.894
+accuracy_1_1: 0.921
+===============================
+Epoch: 45, Loss: 0.10795756025860707, CE Loss: 0.10795756025860707
+mean_accuracy: 0.726
+worst_accuracy: 0.478
+accuracy_0_0: 0.478
+accuracy_0_1: 0.886
+accuracy_1_0: 0.920
+accuracy_1_1: 0.948
+Best worst_group accuracy: 0.701
+Training complete
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Train dataset size: 500
+data len:  740
+data len:  7564
+==============================
+PREFERENCE SCORE THRESHOLD: 0.5
+===============================
+Epoch: 1, Loss: 175.1412654966116, CE Loss: 0.6888215194145838
+Regularizer Term Value: 174.45245276748997
+Average number of selected spurious-specialized neurons per batch: 212.33333333333334
+mean_accuracy: 0.278
+worst_accuracy: 0.026
+accuracy_0_0: 0.026
+accuracy_0_1: 0.140
+accuracy_1_0: 0.990
+accuracy_1_1: 0.994
+===============================
+Epoch: 2, Loss: 0.6384615451097488, CE Loss: 0.6384615451097488
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.682
+worst_accuracy: 0.401
+accuracy_0_0: 0.401
+accuracy_0_1: 0.923
+accuracy_1_0: 0.798
+accuracy_1_1: 0.840
+===============================
+Epoch: 3, Loss: 0.5339990829428037, CE Loss: 0.5339990829428037
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.690
+worst_accuracy: 0.387
+accuracy_0_0: 0.387
+accuracy_0_1: 0.894
+accuracy_1_0: 0.920
+accuracy_1_1: 0.938
+===============================
+Epoch: 4, Loss: 0.49882075438896817, CE Loss: 0.49882075438896817
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.799
+worst_accuracy: 0.664
+accuracy_0_0: 0.664
+accuracy_0_1: 0.984
+accuracy_1_0: 0.743
+accuracy_1_1: 0.754
+===============================
+Epoch: 5, Loss: 0.4482376351952553, CE Loss: 0.4482376351952553
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.815
+worst_accuracy: 0.582
+accuracy_0_0: 0.776
+accuracy_0_1: 0.996
+accuracy_1_0: 0.582
+accuracy_1_1: 0.591
+===============================
+Epoch: 6, Loss: 0.4383833756049474, CE Loss: 0.4383833756049474
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.755
+worst_accuracy: 0.485
+accuracy_0_0: 0.485
+accuracy_0_1: 0.971
+accuracy_1_0: 0.899
+accuracy_1_1: 0.922
+===============================
+Epoch: 7, Loss: 0.43771497905254364, CE Loss: 0.43771497905254364
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.728
+worst_accuracy: 0.430
+accuracy_0_0: 0.430
+accuracy_0_1: 0.939
+accuracy_1_0: 0.938
+accuracy_1_1: 0.955
+===============================
+Epoch: 8, Loss: 0.3897593393921852, CE Loss: 0.3897593393921852
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.759
+worst_accuracy: 0.497
+accuracy_0_0: 0.497
+accuracy_0_1: 0.969
+accuracy_1_0: 0.900
+accuracy_1_1: 0.920
+===============================
+Epoch: 9, Loss: 0.3751256850858529, CE Loss: 0.3751256850858529
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.796
+worst_accuracy: 0.609
+accuracy_0_0: 0.609
+accuracy_0_1: 0.993
+accuracy_1_0: 0.821
+accuracy_1_1: 0.828
+===============================
+Epoch: 10, Loss: 0.35309626410404843, CE Loss: 0.35309626410404843
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.821
+worst_accuracy: 0.676
+accuracy_0_0: 0.739
+accuracy_0_1: 0.996
+accuracy_1_0: 0.676
+accuracy_1_1: 0.687
+===============================
+Epoch: 11, Loss: 0.39454906433820724, CE Loss: 0.39454906433820724
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.797
+worst_accuracy: 0.621
+accuracy_0_0: 0.621
+accuracy_0_1: 0.997
+accuracy_1_0: 0.798
+accuracy_1_1: 0.803
+===============================
+Epoch: 12, Loss: 0.32932526990771294, CE Loss: 0.32932526990771294
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.768
+worst_accuracy: 0.507
+accuracy_0_0: 0.507
+accuracy_0_1: 0.976
+accuracy_1_0: 0.909
+accuracy_1_1: 0.929
+===============================
+Epoch: 13, Loss: 0.33223462601502735, CE Loss: 0.33206087226668995
+Regularizer Term Value: 0.0001737517062186574
+Average number of selected spurious-specialized neurons per batch: 4.583333333333333
+mean_accuracy: 0.796
+worst_accuracy: 0.595
+accuracy_0_0: 0.595
+accuracy_0_1: 0.997
+accuracy_1_0: 0.842
+accuracy_1_1: 0.847
+===============================
+Epoch: 14, Loss: 0.30441823974251747, CE Loss: 0.30441823974251747
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.781
+worst_accuracy: 0.563
+accuracy_0_0: 0.563
+accuracy_0_1: 0.974
+accuracy_1_0: 0.869
+accuracy_1_1: 0.878
+===============================
+Epoch: 15, Loss: 0.2899619825184345, CE Loss: 0.2899619825184345
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.735
+worst_accuracy: 0.428
+accuracy_0_0: 0.428
+accuracy_0_1: 0.968
+accuracy_1_0: 0.929
+accuracy_1_1: 0.942
+===============================
+Epoch: 16, Loss: 0.2855662281314532, CE Loss: 0.2855662281314532
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.746
+worst_accuracy: 0.463
+accuracy_0_0: 0.463
+accuracy_0_1: 0.955
+accuracy_1_0: 0.929
+accuracy_1_1: 0.943
+===============================
+Epoch: 17, Loss: 0.3643168434500694, CE Loss: 0.3643168434500694
+Regularizer Term Value: 0.0
+Average number of selected spurious-specialized neurons per batch: 0.0
+mean_accuracy: 0.824
+worst_accuracy: 0.507
+accuracy_0_0: 0.833
+accuracy_0_1: 1.000
+accuracy_1_0: 0.519
+accuracy_1_1: 0.507
+===============================
+Epoch: 18, Loss: 0.38142916063467663, CE Loss: 0.37224167088667554
+Regularizer Term Value: 0.009187490989764532
+Average number of selected spurious-specialized neurons per batch: 5.333333333333333
+mean_accuracy: 0.711
+worst_accuracy: 0.388
+accuracy_0_0: 0.388
+accuracy_0_1: 0.934
+accuracy_1_0: 0.951
+accuracy_1_1: 0.962
+===============================
+Epoch: 19, Loss: 0.9374113604426384, CE Loss: 0.42112818857034046
+Regularizer Term Value: 0.5162831618239068
+Average number of selected spurious-specialized neurons per batch: 13.666666666666666
+mean_accuracy: 0.752
+worst_accuracy: 0.492
+accuracy_0_0: 0.492
+accuracy_0_1: 0.951
+accuracy_1_0: 0.912
+accuracy_1_1: 0.920
+===============================
+Epoch: 20, Loss: 0.6745568985740343, CE Loss: 0.4164770767092705
+Regularizer Term Value: 0.2580798218647639
+Average number of selected spurious-specialized neurons per batch: 15.0
+mean_accuracy: 0.740
+worst_accuracy: 0.452
+accuracy_0_0: 0.452
+accuracy_0_1: 0.968
+accuracy_1_0: 0.906
+accuracy_1_1: 0.914
+===============================
+Epoch: 21, Loss: 0.41468603412310284, CE Loss: 0.41468603412310284
+mean_accuracy: 0.800
+worst_accuracy: 0.619
+accuracy_0_0: 0.619
+accuracy_0_1: 0.997
+accuracy_1_0: 0.814
+accuracy_1_1: 0.819
+===============================
+Epoch: 22, Loss: 0.3621977170308431, CE Loss: 0.3621977170308431
+mean_accuracy: 0.690
+worst_accuracy: 0.382
+accuracy_0_0: 0.382
+accuracy_0_1: 0.880
+accuracy_1_0: 0.956
+accuracy_1_1: 0.968
+===============================
+Epoch: 23, Loss: 0.3833344392478466, CE Loss: 0.3833344392478466
+mean_accuracy: 0.785
+worst_accuracy: 0.568
+accuracy_0_0: 0.568
+accuracy_0_1: 0.996
+accuracy_1_0: 0.844
+accuracy_1_1: 0.855
+===============================
+Epoch: 24, Loss: 0.34991874049107236, CE Loss: 0.34991874049107236
+mean_accuracy: 0.727
+worst_accuracy: 0.418
+accuracy_0_0: 0.418
+accuracy_0_1: 0.941
+accuracy_1_0: 0.953
+accuracy_1_1: 0.968
+===============================
+Epoch: 25, Loss: 0.34758185346921283, CE Loss: 0.34758185346921283
+mean_accuracy: 0.823
+worst_accuracy: 0.681
+accuracy_0_0: 0.741
+accuracy_0_1: 0.999
+accuracy_1_0: 0.681
+accuracy_1_1: 0.687
+===============================
+Epoch: 26, Loss: 0.33420184006293613, CE Loss: 0.33420184006293613
+mean_accuracy: 0.788
+worst_accuracy: 0.557
+accuracy_0_0: 0.557
+accuracy_0_1: 0.993
+accuracy_1_0: 0.878
+accuracy_1_1: 0.890
+===============================
+Epoch: 27, Loss: 0.28624920174479485, CE Loss: 0.28624920174479485
+mean_accuracy: 0.801
+worst_accuracy: 0.630
+accuracy_0_0: 0.630
+accuracy_0_1: 0.998
+accuracy_1_0: 0.799
+accuracy_1_1: 0.799
+===============================
+Epoch: 28, Loss: 0.33149715264638263, CE Loss: 0.33149715264638263
+mean_accuracy: 0.772
+worst_accuracy: 0.514
+accuracy_0_0: 0.514
+accuracy_0_1: 0.979
+accuracy_1_0: 0.914
+accuracy_1_1: 0.929
+===============================
+Epoch: 29, Loss: 0.29092682152986526, CE Loss: 0.29092682152986526
+mean_accuracy: 0.792
+worst_accuracy: 0.575
+accuracy_0_0: 0.575
+accuracy_0_1: 0.995
+accuracy_1_0: 0.859
+accuracy_1_1: 0.876
+===============================
+Epoch: 30, Loss: 0.26749757180611294, CE Loss: 0.26749757180611294
+mean_accuracy: 0.766
+worst_accuracy: 0.502
+accuracy_0_0: 0.502
+accuracy_0_1: 0.990
+accuracy_1_0: 0.893
+accuracy_1_1: 0.905
+===============================
+Epoch: 31, Loss: 0.2453835296134154, CE Loss: 0.2453835296134154
+mean_accuracy: 0.805
+worst_accuracy: 0.621
+accuracy_0_0: 0.621
+accuracy_0_1: 0.996
+accuracy_1_0: 0.827
+accuracy_1_1: 0.847
+===============================
+Epoch: 32, Loss: 0.25243225942055386, CE Loss: 0.25243225942055386
+mean_accuracy: 0.795
+worst_accuracy: 0.578
+accuracy_0_0: 0.578
+accuracy_0_1: 0.993
+accuracy_1_0: 0.870
+accuracy_1_1: 0.888
+===============================
+Epoch: 33, Loss: 0.24540061752001444, CE Loss: 0.24540061752001444
+mean_accuracy: 0.792
+worst_accuracy: 0.563
+accuracy_0_0: 0.563
+accuracy_0_1: 0.996
+accuracy_1_0: 0.875
+accuracy_1_1: 0.900
+===============================
+Epoch: 34, Loss: 0.2169830979158481, CE Loss: 0.2169830979158481
+mean_accuracy: 0.788
+worst_accuracy: 0.574
+accuracy_0_0: 0.574
+accuracy_0_1: 0.989
+accuracy_1_0: 0.845
+accuracy_1_1: 0.876
+===============================
+Epoch: 35, Loss: 0.215166291842858, CE Loss: 0.215166291842858
+mean_accuracy: 0.827
+worst_accuracy: 0.616
+accuracy_0_0: 0.779
+accuracy_0_1: 0.996
+accuracy_1_0: 0.616
+accuracy_1_1: 0.657
+===============================
+Epoch: 36, Loss: 0.2278545138736566, CE Loss: 0.2278545138736566
+mean_accuracy: 0.782
+worst_accuracy: 0.558
+accuracy_0_0: 0.558
+accuracy_0_1: 0.995
+accuracy_1_0: 0.847
+accuracy_1_1: 0.862
+===============================
+Epoch: 37, Loss: 0.23518709217508635, CE Loss: 0.23518709217508635
+mean_accuracy: 0.787
+worst_accuracy: 0.547
+accuracy_0_0: 0.547
+accuracy_0_1: 0.993
+accuracy_1_0: 0.889
+accuracy_1_1: 0.914
+===============================
+Epoch: 38, Loss: 0.32634912927945453, CE Loss: 0.32634912927945453
+mean_accuracy: 0.697
+worst_accuracy: 0.374
+accuracy_0_0: 0.374
+accuracy_0_1: 0.902
+accuracy_1_0: 0.966
+accuracy_1_1: 0.977
+===============================
+Epoch: 39, Loss: 0.32554390529791516, CE Loss: 0.32554390529791516
+mean_accuracy: 0.809
+worst_accuracy: 0.666
+accuracy_0_0: 0.666
+accuracy_0_1: 0.998
+accuracy_1_0: 0.754
+accuracy_1_1: 0.782
+===============================
+Epoch: 40, Loss: 0.22540725519259772, CE Loss: 0.22540725519259772
+mean_accuracy: 0.736
+worst_accuracy: 0.426
+accuracy_0_0: 0.426
+accuracy_0_1: 0.962
+accuracy_1_0: 0.945
+accuracy_1_1: 0.961
+===============================
+Epoch: 41, Loss: 0.2214007799824079, CE Loss: 0.2214007799824079
+mean_accuracy: 0.810
+worst_accuracy: 0.669
+accuracy_0_0: 0.669
+accuracy_0_1: 0.997
+accuracy_1_0: 0.746
+accuracy_1_1: 0.787
+===============================
+Epoch: 42, Loss: 0.2237439788877964, CE Loss: 0.2237439788877964
+mean_accuracy: 0.817
+worst_accuracy: 0.659
+accuracy_0_0: 0.659
+accuracy_0_1: 0.996
+accuracy_1_0: 0.805
+accuracy_1_1: 0.836
+===============================
+Epoch: 43, Loss: 0.16553170792758465, CE Loss: 0.16553170792758465
+mean_accuracy: 0.775
+worst_accuracy: 0.524
+accuracy_0_0: 0.524
+accuracy_0_1: 0.993
+accuracy_1_0: 0.881
+accuracy_1_1: 0.900
+===============================
+Epoch: 44, Loss: 0.1381545402109623, CE Loss: 0.1381545402109623
+mean_accuracy: 0.809
+worst_accuracy: 0.625
+accuracy_0_0: 0.625
+accuracy_0_1: 0.996
+accuracy_1_0: 0.831
+accuracy_1_1: 0.864
+===============================
+Epoch: 45, Loss: 0.15846803784370422, CE Loss: 0.15846803784370422
+mean_accuracy: 0.802
+worst_accuracy: 0.603
+accuracy_0_0: 0.603
+accuracy_0_1: 0.991
+accuracy_1_0: 0.848
+accuracy_1_1: 0.883
+Best worst_group accuracy: 0.681
+Training complete

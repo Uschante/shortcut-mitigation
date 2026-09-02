@@ -1,0 +1,672 @@
+/mnt/nfs/home/ushakovt/shortcut-mitigation/.venv/bin/python
+Python 3.12.13
+CUDA available: True
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 1          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          65
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Train dataset size: 500
+data len:  740
+data len:  7564
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 1, Loss: 290.86983314653236, CE Loss: 0.6714345266421636
+SCORE Regularizer: 290.19840735569596
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 1 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized               197.2        9.6%           2236.38             64.2%
+Mixed                              108.2        5.3%           1094.88             31.4%
+Core-specialized                    91.3        4.5%           151.117              4.3%
+Irrelevant                        1651.2       80.6%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%           3482.38            100.0%
+mean_accuracy: 0.664
+worst_accuracy: 0.411
+accuracy_0_0: 0.411
+accuracy_0_1: 0.938
+accuracy_1_0: 0.639
+accuracy_1_1: 0.739
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 2, Loss: 1.192922239502271, CE Loss: 0.6669008433818817
+SCORE Regularizer: 0.526021385458686
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 2 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                87.8        4.3%          0.113634              1.8%
+Mixed                               61.8        3.0%           6.16792             97.7%
+Core-specialized                    69.7        3.4%         0.0307038              0.5%
+Irrelevant                        1828.8       89.3%        4.7048e-10              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%           6.31226            100.0%
+mean_accuracy: 0.624
+worst_accuracy: 0.384
+accuracy_0_0: 0.384
+accuracy_0_1: 0.848
+accuracy_1_0: 0.687
+accuracy_1_1: 0.725
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 3, Loss: 0.7139414350191752, CE Loss: 0.6639405190944672
+SCORE Regularizer: 0.050000910724823676
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 3 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                10.1        0.5%        0.00148752              0.2%
+Mixed                               37.2        1.8%          0.596569             99.4%
+Core-specialized                    88.2        4.3%         0.0019548              0.3%
+Irrelevant                        1912.5       93.4%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%          0.600011            100.0%
+mean_accuracy: 0.499
+worst_accuracy: 0.135
+accuracy_0_0: 0.135
+accuracy_0_1: 0.681
+accuracy_1_0: 0.872
+accuracy_1_1: 0.920
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 4, Loss: 0.6662849634885788, CE Loss: 0.6450168838103613
+SCORE Regularizer: 0.021268082937846582
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 4 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                34.4        1.7%          0.130996             51.3%
+Mixed                               14.3        0.7%          0.103631             40.6%
+Core-specialized                    18.6        0.9%         0.0205897              8.1%
+Irrelevant                        1980.7       96.7%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%          0.255217            100.0%
+mean_accuracy: 0.605
+worst_accuracy: 0.277
+accuracy_0_0: 0.277
+accuracy_0_1: 0.839
+accuracy_1_0: 0.816
+accuracy_1_1: 0.872
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 5, Loss: 0.6042349835236868, CE Loss: 0.6042349835236868
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 5 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.694
+worst_accuracy: 0.446
+accuracy_0_0: 0.446
+accuracy_0_1: 0.917
+accuracy_1_0: 0.769
+accuracy_1_1: 0.823
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 6, Loss: 0.5365776618321737, CE Loss: 0.5365776618321737
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 6 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.680
+worst_accuracy: 0.385
+accuracy_0_0: 0.385
+accuracy_0_1: 0.900
+accuracy_1_0: 0.866
+accuracy_1_1: 0.887
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 7, Loss: 0.5545561537146568, CE Loss: 0.4980011507868767
+SCORE Regularizer: 0.056554996874183416
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 7 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                75.8        3.7%           0.67866            100.0%
+Mixed                                0.2        0.0%       1.37005e-10              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        1972.1       96.3%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%           0.67866            100.0%
+mean_accuracy: 0.765
+worst_accuracy: 0.591
+accuracy_0_0: 0.591
+accuracy_0_1: 0.959
+accuracy_1_0: 0.758
+accuracy_1_1: 0.787
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 8, Loss: 0.48235886295636493, CE Loss: 0.45227379351854324
+SCORE Regularizer: 0.0300850693990166
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 8 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                79.8        3.9%          0.361021            100.0%
+Mixed                                0.2        0.0%       2.63006e-10              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        1968.0       96.1%       1.74286e-09              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%          0.361021            100.0%
+mean_accuracy: 0.705
+worst_accuracy: 0.426
+accuracy_0_0: 0.426
+accuracy_0_1: 0.897
+accuracy_1_0: 0.909
+accuracy_1_1: 0.928
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 9, Loss: 0.8252260660131773, CE Loss: 0.5146955673893293
+SCORE Regularizer: 0.31053049955517054
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 9 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                19.1        0.9%         0.0438683              1.2%
+Mixed                               14.4        0.7%           3.68197             98.8%
+Core-specialized                     1.7        0.1%       0.000526734              0.0%
+Irrelevant                        2012.8       98.3%       8.59934e-12              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%           3.72637            100.0%
+mean_accuracy: 0.791
+worst_accuracy: 0.562
+accuracy_0_0: 0.733
+accuracy_0_1: 0.979
+accuracy_1_0: 0.562
+accuracy_1_1: 0.613
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 10, Loss: 0.5260708928108215, CE Loss: 0.5247562974691391
+SCORE Regularizer: 0.0013145948760211468
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 10 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 5.2        0.3%         0.0157751            100.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2042.8       99.7%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%         0.0157751            100.0%
+mean_accuracy: 0.739
+worst_accuracy: 0.512
+accuracy_0_0: 0.512
+accuracy_0_1: 0.940
+accuracy_1_0: 0.819
+accuracy_1_1: 0.859
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 11, Loss: 0.47269682089487713, CE Loss: 0.47269682089487713
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 11 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.777
+worst_accuracy: 0.589
+accuracy_0_0: 0.589
+accuracy_0_1: 0.970
+accuracy_1_0: 0.800
+accuracy_1_1: 0.823
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 12, Loss: 0.42396607001622516, CE Loss: 0.42396607001622516
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 12 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.758
+worst_accuracy: 0.518
+accuracy_0_0: 0.518
+accuracy_0_1: 0.957
+accuracy_1_0: 0.881
+accuracy_1_1: 0.893
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 13, Loss: 0.4253333856662114, CE Loss: 0.4106086194515228
+SCORE Regularizer: 0.014724767456452051
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 13 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 8.9        0.4%          0.176697            100.0%
+Mixed                                0.1        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2039.0       99.6%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%          0.176697            100.0%
+mean_accuracy: 0.815
+worst_accuracy: 0.707
+accuracy_0_0: 0.714
+accuracy_0_1: 0.993
+accuracy_1_0: 0.707
+accuracy_1_1: 0.709
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 14, Loss: 0.388540377219518, CE Loss: 0.37775640934705734
+SCORE Regularizer: 0.010783967562019825
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 14 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                14.2        0.7%          0.129408            100.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2033.8       99.3%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%          0.129408            100.0%
+mean_accuracy: 0.746
+worst_accuracy: 0.483
+accuracy_0_0: 0.483
+accuracy_0_1: 0.945
+accuracy_1_0: 0.911
+accuracy_1_1: 0.922
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 15, Loss: 0.36397407203912735, CE Loss: 0.36397407203912735
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 15 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.777
+worst_accuracy: 0.549
+accuracy_0_0: 0.549
+accuracy_0_1: 0.992
+accuracy_1_0: 0.845
+accuracy_1_1: 0.862
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 16, Loss: 0.35731374348203343, CE Loss: 0.35731374348203343
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 16 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.760
+worst_accuracy: 0.495
+accuracy_0_0: 0.495
+accuracy_0_1: 0.976
+accuracy_1_0: 0.901
+accuracy_1_1: 0.915
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 17, Loss: 0.34028101712465286, CE Loss: 0.34028101712465286
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 17 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.820
+worst_accuracy: 0.641
+accuracy_0_0: 0.751
+accuracy_0_1: 0.999
+accuracy_1_0: 0.658
+accuracy_1_1: 0.641
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 18, Loss: 0.41416454315185547, CE Loss: 0.3648872474829356
+SCORE Regularizer: 0.049277295668919883
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 18 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                19.8        1.0%          0.591328            100.0%
+Mixed                                0.2        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2028.1       99.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%          0.591328            100.0%
+mean_accuracy: 0.751
+worst_accuracy: 0.476
+accuracy_0_0: 0.476
+accuracy_0_1: 0.961
+accuracy_1_0: 0.920
+accuracy_1_1: 0.933
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 19, Loss: 0.31900349880258244, CE Loss: 0.31900349880258244
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 19 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.783
+worst_accuracy: 0.582
+accuracy_0_0: 0.582
+accuracy_0_1: 0.994
+accuracy_1_0: 0.807
+accuracy_1_1: 0.826
+===============================
+==EPOCH WITH SCORE REGULARIZATION==
+Epoch: 20, Loss: 0.3291176085670789, CE Loss: 0.3291176085670789
+SCORE Regularizer: 0.0
+
+=== NEURON TYPE CONTRIBUTION — EPOCH 20 ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                 0.0        0.0%                 0              0.0%
+Mixed                                0.0        0.0%                 0              0.0%
+Core-specialized                     0.0        0.0%                 0              0.0%
+Irrelevant                        2048.0      100.0%                 0              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%                 0              0.0%
+mean_accuracy: 0.752
+worst_accuracy: 0.497
+accuracy_0_0: 0.497
+accuracy_0_1: 0.945
+accuracy_1_0: 0.910
+accuracy_1_1: 0.927
+===============================
+Epoch: 21, Loss: 0.32447363808751106, CE Loss: 0.32447363808751106
+SCORE Regularizer: 0.0
+mean_accuracy: 0.776
+worst_accuracy: 0.537
+accuracy_0_0: 0.537
+accuracy_0_1: 0.970
+accuracy_1_0: 0.898
+accuracy_1_1: 0.920
+===============================
+Epoch: 22, Loss: 0.31455964346726734, CE Loss: 0.31455964346726734
+SCORE Regularizer: 0.0
+mean_accuracy: 0.676
+worst_accuracy: 0.353
+accuracy_0_0: 0.353
+accuracy_0_1: 0.868
+accuracy_1_0: 0.968
+accuracy_1_1: 0.978
+===============================
+Epoch: 23, Loss: 0.2992200863858064, CE Loss: 0.2992200863858064
+SCORE Regularizer: 0.0
+mean_accuracy: 0.774
+worst_accuracy: 0.531
+accuracy_0_0: 0.531
+accuracy_0_1: 0.979
+accuracy_1_0: 0.889
+accuracy_1_1: 0.905
+===============================
+Epoch: 24, Loss: 0.2768660994867484, CE Loss: 0.2768660994867484
+SCORE Regularizer: 0.0
+mean_accuracy: 0.773
+worst_accuracy: 0.547
+accuracy_0_0: 0.547
+accuracy_0_1: 0.969
+accuracy_1_0: 0.863
+accuracy_1_1: 0.890
+===============================
+Epoch: 25, Loss: 0.2701844274997711, CE Loss: 0.2701844274997711
+SCORE Regularizer: 0.0
+mean_accuracy: 0.717
+worst_accuracy: 0.461
+accuracy_0_0: 0.461
+accuracy_0_1: 0.883
+accuracy_1_0: 0.922
+accuracy_1_1: 0.934
+===============================
+Epoch: 26, Loss: 0.28837718317906064, CE Loss: 0.28837718317906064
+SCORE Regularizer: 0.0
+mean_accuracy: 0.804
+worst_accuracy: 0.636
+accuracy_0_0: 0.636
+accuracy_0_1: 0.992
+accuracy_1_0: 0.798
+accuracy_1_1: 0.821
+===============================
+Epoch: 27, Loss: 0.23138017083207765, CE Loss: 0.23138017083207765
+SCORE Regularizer: 0.0
+mean_accuracy: 0.824
+worst_accuracy: 0.627
+accuracy_0_0: 0.774
+accuracy_0_1: 0.999
+accuracy_1_0: 0.627
+accuracy_1_1: 0.629
+===============================
+Epoch: 28, Loss: 0.353986124197642, CE Loss: 0.353986124197642
+SCORE Regularizer: 0.0
+mean_accuracy: 0.804
+worst_accuracy: 0.591
+accuracy_0_0: 0.741
+accuracy_0_1: 0.997
+accuracy_1_0: 0.591
+accuracy_1_1: 0.608
+===============================
+Epoch: 29, Loss: 0.29787881920735043, CE Loss: 0.29787881920735043
+SCORE Regularizer: 0.0
+mean_accuracy: 0.755
+worst_accuracy: 0.507
+accuracy_0_0: 0.507
+accuracy_0_1: 0.942
+accuracy_1_0: 0.908
+accuracy_1_1: 0.928
+===============================
+Epoch: 30, Loss: 0.247760821133852, CE Loss: 0.247760821133852
+SCORE Regularizer: 0.0
+mean_accuracy: 0.790
+worst_accuracy: 0.603
+accuracy_0_0: 0.603
+accuracy_0_1: 0.993
+accuracy_1_0: 0.802
+accuracy_1_1: 0.815
+===============================
+Epoch: 31, Loss: 0.21674823636809984, CE Loss: 0.21674823636809984
+SCORE Regularizer: 0.0
+mean_accuracy: 0.816
+worst_accuracy: 0.692
+accuracy_0_0: 0.692
+accuracy_0_1: 0.998
+accuracy_1_0: 0.748
+accuracy_1_1: 0.747
+===============================
+Epoch: 32, Loss: 0.20279419546326002, CE Loss: 0.20279419546326002
+SCORE Regularizer: 0.0
+mean_accuracy: 0.823
+worst_accuracy: 0.677
+accuracy_0_0: 0.744
+accuracy_0_1: 0.999
+accuracy_1_0: 0.682
+accuracy_1_1: 0.677
+===============================
+Epoch: 33, Loss: 0.2276055266459783, CE Loss: 0.2276055266459783
+SCORE Regularizer: 0.0
+mean_accuracy: 0.827
+worst_accuracy: 0.664
+accuracy_0_0: 0.755
+accuracy_0_1: 0.999
+accuracy_1_0: 0.664
+accuracy_1_1: 0.686
+===============================
+Epoch: 34, Loss: 0.18473709809283415, CE Loss: 0.18473709809283415
+SCORE Regularizer: 0.0
+mean_accuracy: 0.799
+worst_accuracy: 0.620
+accuracy_0_0: 0.620
+accuracy_0_1: 0.990
+accuracy_1_0: 0.811
+accuracy_1_1: 0.828
+===============================
+Epoch: 35, Loss: 0.16973108363648257, CE Loss: 0.16973108363648257
+SCORE Regularizer: 0.0
+mean_accuracy: 0.786
+worst_accuracy: 0.593
+accuracy_0_0: 0.593
+accuracy_0_1: 0.987
+accuracy_1_0: 0.821
+accuracy_1_1: 0.814
+===============================
+Epoch: 36, Loss: 0.16485729813575745, CE Loss: 0.16485729813575745
+SCORE Regularizer: 0.0
+mean_accuracy: 0.786
+worst_accuracy: 0.607
+accuracy_0_0: 0.607
+accuracy_0_1: 0.986
+accuracy_1_0: 0.785
+accuracy_1_1: 0.805
+===============================
+Epoch: 37, Loss: 0.17736759968101978, CE Loss: 0.17736759968101978
+SCORE Regularizer: 0.0
+mean_accuracy: 0.794
+worst_accuracy: 0.642
+accuracy_0_0: 0.642
+accuracy_0_1: 0.997
+accuracy_1_0: 0.752
+accuracy_1_1: 0.742
+===============================
+Epoch: 38, Loss: 0.24401739488045374, CE Loss: 0.24401739488045374
+SCORE Regularizer: 0.0
+mean_accuracy: 0.816
+worst_accuracy: 0.599
+accuracy_0_0: 0.766
+accuracy_0_1: 0.999
+accuracy_1_0: 0.606
+accuracy_1_1: 0.599
+===============================
+Epoch: 39, Loss: 0.20642120639483133, CE Loss: 0.20642120639483133
+SCORE Regularizer: 0.0
+mean_accuracy: 0.742
+worst_accuracy: 0.481
+accuracy_0_0: 0.481
+accuracy_0_1: 0.931
+accuracy_1_0: 0.916
+accuracy_1_1: 0.933
+===============================
+Epoch: 40, Loss: 0.1888843464354674, CE Loss: 0.1888843464354674
+SCORE Regularizer: 0.0
+mean_accuracy: 0.719
+worst_accuracy: 0.423
+accuracy_0_0: 0.423
+accuracy_0_1: 0.920
+accuracy_1_0: 0.949
+accuracy_1_1: 0.954
+===============================
+Epoch: 41, Loss: 0.21767559771736464, CE Loss: 0.21767559771736464
+SCORE Regularizer: 0.0
+mean_accuracy: 0.729
+worst_accuracy: 0.452
+accuracy_0_0: 0.452
+accuracy_0_1: 0.927
+accuracy_1_0: 0.921
+accuracy_1_1: 0.932
+===============================
+Epoch: 42, Loss: 0.1529843850682179, CE Loss: 0.1529843850682179
+SCORE Regularizer: 0.0
+mean_accuracy: 0.790
+worst_accuracy: 0.583
+accuracy_0_0: 0.583
+accuracy_0_1: 0.984
+accuracy_1_0: 0.847
+accuracy_1_1: 0.872
+===============================
+Epoch: 43, Loss: 0.2080142299334208, CE Loss: 0.2080142299334208
+SCORE Regularizer: 0.0
+mean_accuracy: 0.805
+worst_accuracy: 0.670
+accuracy_0_0: 0.670
+accuracy_0_1: 0.995
+accuracy_1_0: 0.732
+accuracy_1_1: 0.759
+===============================
+Epoch: 44, Loss: 0.18508284787336984, CE Loss: 0.18508284787336984
+SCORE Regularizer: 0.0
+mean_accuracy: 0.805
+worst_accuracy: 0.652
+accuracy_0_0: 0.652
+accuracy_0_1: 0.995
+accuracy_1_0: 0.776
+accuracy_1_1: 0.788
+===============================
+Epoch: 45, Loss: 0.16754210429886976, CE Loss: 0.16754210429886976
+SCORE Regularizer: 0.0
+mean_accuracy: 0.828
+worst_accuracy: 0.642
+accuracy_0_0: 0.774
+accuracy_0_1: 0.999
+accuracy_1_0: 0.642
+accuracy_1_1: 0.650
+Best worst_group accuracy: 0.707
+
+=== OVERALL NEURON TYPE CONTRIBUTION ===
+Neuron type                Avg # neurons   % neurons     SCORE penalty   % SCORE penalty
+----------------------------------------------------------------------------------------
+Spurious-specialized                27.6        1.3%           2238.63             64.0%
+Mixed                               11.8        0.6%           1105.43             31.6%
+Core-specialized                    13.5        0.7%            151.17              4.3%
+Irrelevant                        1995.1       97.4%       2.22194e-09              0.0%
+----------------------------------------------------------------------------------------
+Total                               2048      100.0%           3495.23            100.0%
+Training complete

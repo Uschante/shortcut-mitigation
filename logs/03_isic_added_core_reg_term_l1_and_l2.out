@@ -1,0 +1,730 @@
+/mnt/nfs/home/ushakovt/shortcut-mitigation/.venv/bin/python
+Python 3.12.13
+CUDA available: True
+benign_malignant  patches
+0                 0          6314
+                  1          5526
+1                 0          1571
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          60
+                  1          60
+1                 0          60
+                  1          60
+Name: count, dtype: int64
+benign_malignant  patches
+0                 0          3158
+                  1          2763
+1                 0           822
+                  1           821
+Name: count, dtype: int64
+Train dataset size: 500
+data len:  740
+data len:  7564
+===============================
+Epoch: 1, Loss: 92651.00022130708, CE Loss: 0.7142142901817957
+==PENALTY EPOCH==
+Spur Regularizer: 92650.28424239655
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.556
+worst_accuracy: 0.448
+accuracy_0_0: 0.448
+accuracy_0_1: 0.614
+accuracy_1_0: 0.594
+accuracy_1_1: 0.738
+===============================
+Epoch: 2, Loss: 0.7322768767674764, CE Loss: 0.661965494354566
+==PENALTY EPOCH==
+Spur Regularizer: 0.07031138365467389
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.778
+worst_accuracy: 0.265
+accuracy_0_0: 0.865
+accuracy_0_1: 0.954
+accuracy_1_0: 0.265
+accuracy_1_1: 0.363
+===============================
+Epoch: 3, Loss: 0.6647351582845052, CE Loss: 0.5881288896004359
+==PENALTY EPOCH==
+Spur Regularizer: 0.0766062696153919
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.621
+worst_accuracy: 0.386
+accuracy_0_0: 0.386
+accuracy_0_1: 0.710
+accuracy_1_0: 0.914
+accuracy_1_1: 0.935
+===============================
+Epoch: 4, Loss: 0.6081525931755701, CE Loss: 0.5527771313985189
+==PENALTY EPOCH==
+Spur Regularizer: 0.055375464260578156
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.674
+worst_accuracy: 0.454
+accuracy_0_0: 0.454
+accuracy_0_1: 0.801
+accuracy_1_0: 0.881
+accuracy_1_1: 0.890
+===============================
+Epoch: 5, Loss: 0.5862114007274309, CE Loss: 0.5157872885465622
+==PENALTY EPOCH==
+Spur Regularizer: 0.070424112258479
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.690
+worst_accuracy: 0.434
+accuracy_0_0: 0.434
+accuracy_0_1: 0.853
+accuracy_1_0: 0.906
+accuracy_1_1: 0.905
+===============================
+Epoch: 6, Loss: 0.5430582339564959, CE Loss: 0.49289673815170926
+==PENALTY EPOCH==
+Spur Regularizer: 0.050161489906410374
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.712
+worst_accuracy: 0.458
+accuracy_0_0: 0.458
+accuracy_0_1: 0.893
+accuracy_1_0: 0.893
+accuracy_1_1: 0.893
+===============================
+Epoch: 7, Loss: 0.502690260608991, CE Loss: 0.47521649797757465
+==PENALTY EPOCH==
+Spur Regularizer: 0.027473762941857178
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.742
+worst_accuracy: 0.510
+accuracy_0_0: 0.510
+accuracy_0_1: 0.940
+accuracy_1_0: 0.854
+accuracy_1_1: 0.851
+===============================
+Epoch: 8, Loss: 0.636369064450264, CE Loss: 0.4547954474886258
+==PENALTY EPOCH==
+Spur Regularizer: 0.18157361292590699
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.715
+worst_accuracy: 0.458
+accuracy_0_0: 0.458
+accuracy_0_1: 0.906
+accuracy_1_0: 0.889
+accuracy_1_1: 0.887
+===============================
+Epoch: 9, Loss: 0.6221598734458288, CE Loss: 0.4461277400453885
+==PENALTY EPOCH==
+Spur Regularizer: 0.1760321365048488
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.762
+worst_accuracy: 0.559
+accuracy_0_0: 0.559
+accuracy_0_1: 0.958
+accuracy_1_0: 0.821
+accuracy_1_1: 0.822
+===============================
+Epoch: 10, Loss: 0.5704348733027776, CE Loss: 0.45350948721170425
+==PENALTY EPOCH==
+Spur Regularizer: 0.1169253916790088
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.755
+worst_accuracy: 0.538
+accuracy_0_0: 0.538
+accuracy_0_1: 0.948
+accuracy_1_0: 0.842
+accuracy_1_1: 0.851
+===============================
+Epoch: 11, Loss: 0.5658879081408182, CE Loss: 0.43242859095335007
+==PENALTY EPOCH==
+Spur Regularizer: 0.13345931470394135
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.724
+worst_accuracy: 0.472
+accuracy_0_0: 0.472
+accuracy_0_1: 0.908
+accuracy_1_0: 0.894
+accuracy_1_1: 0.904
+===============================
+Epoch: 12, Loss: 0.6078452790776888, CE Loss: 0.41444549212853116
+==PENALTY EPOCH==
+Spur Regularizer: 0.19339978547456363
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.701
+worst_accuracy: 0.436
+accuracy_0_0: 0.436
+accuracy_0_1: 0.866
+accuracy_1_0: 0.929
+accuracy_1_1: 0.937
+===============================
+Epoch: 13, Loss: 0.4857420747478803, CE Loss: 0.404693640768528
+==PENALTY EPOCH==
+Spur Regularizer: 0.08104843646287918
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.774
+worst_accuracy: 0.591
+accuracy_0_0: 0.591
+accuracy_0_1: 0.955
+accuracy_1_0: 0.815
+accuracy_1_1: 0.827
+===============================
+Epoch: 14, Loss: 0.5044631113608679, CE Loss: 0.38837119067708653
+==PENALTY EPOCH==
+Spur Regularizer: 0.11609192099422216
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.766
+worst_accuracy: 0.570
+accuracy_0_0: 0.570
+accuracy_0_1: 0.941
+accuracy_1_0: 0.845
+accuracy_1_1: 0.849
+===============================
+Epoch: 15, Loss: 0.45682869603236514, CE Loss: 0.37499695767958957
+==PENALTY EPOCH==
+Spur Regularizer: 0.081831739594539
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.761
+worst_accuracy: 0.562
+accuracy_0_0: 0.562
+accuracy_0_1: 0.933
+accuracy_1_0: 0.855
+accuracy_1_1: 0.856
+===============================
+Epoch: 16, Loss: 0.4336979215343793, CE Loss: 0.3722971851627032
+==PENALTY EPOCH==
+Spur Regularizer: 0.06140074025218686
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.783
+worst_accuracy: 0.611
+accuracy_0_0: 0.611
+accuracy_0_1: 0.961
+accuracy_1_0: 0.816
+accuracy_1_1: 0.806
+===============================
+Epoch: 17, Loss: 0.4913920188943545, CE Loss: 0.37089091291030246
+==PENALTY EPOCH==
+Spur Regularizer: 0.12050110156026979
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.786
+worst_accuracy: 0.615
+accuracy_0_0: 0.615
+accuracy_0_1: 0.964
+accuracy_1_0: 0.818
+accuracy_1_1: 0.811
+===============================
+Epoch: 18, Loss: 0.38072896003723145, CE Loss: 0.37124733875195187
+==PENALTY EPOCH==
+Spur Regularizer: 0.009481622071083015
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.787
+worst_accuracy: 0.611
+accuracy_0_0: 0.611
+accuracy_0_1: 0.969
+accuracy_1_0: 0.814
+accuracy_1_1: 0.826
+===============================
+Epoch: 19, Loss: 0.36345581461985904, CE Loss: 0.33834361284971237
+==PENALTY EPOCH==
+Spur Regularizer: 0.02511219963586579
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.738
+worst_accuracy: 0.486
+accuracy_0_0: 0.486
+accuracy_0_1: 0.920
+accuracy_1_0: 0.918
+accuracy_1_1: 0.916
+===============================
+Epoch: 20, Loss: 0.3824619725346565, CE Loss: 0.3441690281033516
+==PENALTY EPOCH==
+Spur Regularizer: 0.038292945299569205
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.769
+worst_accuracy: 0.551
+accuracy_0_0: 0.551
+accuracy_0_1: 0.961
+accuracy_1_0: 0.863
+accuracy_1_1: 0.871
+===============================
+Epoch: 21, Loss: 0.32951607803503674, CE Loss: 0.32951607803503674
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.792
+worst_accuracy: 0.637
+accuracy_0_0: 0.637
+accuracy_0_1: 0.972
+accuracy_1_0: 0.782
+accuracy_1_1: 0.789
+===============================
+Epoch: 22, Loss: 0.3138551836212476, CE Loss: 0.3138551836212476
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.734
+worst_accuracy: 0.468
+accuracy_0_0: 0.468
+accuracy_0_1: 0.930
+accuracy_1_0: 0.927
+accuracy_1_1: 0.905
+===============================
+Epoch: 23, Loss: 0.309398611386617, CE Loss: 0.309398611386617
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.803
+worst_accuracy: 0.686
+accuracy_0_0: 0.686
+accuracy_0_1: 0.980
+accuracy_1_0: 0.725
+accuracy_1_1: 0.731
+===============================
+Epoch: 24, Loss: 0.3184718092282613, CE Loss: 0.3184718092282613
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.785
+worst_accuracy: 0.596
+accuracy_0_0: 0.596
+accuracy_0_1: 0.974
+accuracy_1_0: 0.832
+accuracy_1_1: 0.827
+===============================
+Epoch: 25, Loss: 0.2882285329202811, CE Loss: 0.2882285329202811
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.743
+worst_accuracy: 0.490
+accuracy_0_0: 0.490
+accuracy_0_1: 0.932
+accuracy_1_0: 0.915
+accuracy_1_1: 0.906
+===============================
+Epoch: 26, Loss: 0.26689278706908226, CE Loss: 0.26689278706908226
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.713
+worst_accuracy: 0.432
+accuracy_0_0: 0.432
+accuracy_0_1: 0.899
+accuracy_1_0: 0.943
+accuracy_1_1: 0.938
+===============================
+Epoch: 27, Loss: 0.29347948357462883, CE Loss: 0.29347948357462883
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.795
+worst_accuracy: 0.646
+accuracy_0_0: 0.646
+accuracy_0_1: 0.986
+accuracy_1_0: 0.770
+accuracy_1_1: 0.753
+===============================
+Epoch: 28, Loss: 25668207.312784154, CE Loss: 2.931791494290034
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 104398.53504341841
+Core L2: 25772604.358773977
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 29, Loss: 10105.037293652693, CE Loss: 2.905747875571251
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 10377.157267252604
+Core L2: 20479.288635253906
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 30, Loss: -9790.349229921898, CE Loss: 1.6683612763881683
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 23531.77299753825
+Core L2: 13739.755636850992
+mean_accuracy: 0.220
+worst_accuracy: 0.006
+accuracy_0_0: 0.006
+accuracy_0_1: 0.006
+accuracy_1_0: 0.989
+accuracy_1_1: 0.991
+===============================
+Epoch: 31, Loss: 99488.52189903457, CE Loss: 4.574382374684016
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -746.3087565104166
+Core L1: 33496.939127604164
+Core L2: 132980.8904622396
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 32, Loss: 167417.30810383955, CE Loss: 2.4778441190719604
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 180013.29166666666
+Core L1: 63400.740966796875
+Core L2: 230815.579691569
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 33, Loss: -5112.868622869253, CE Loss: 1.8316828310489655
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 16131.513590494791
+Core L2: 11016.813234011332
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 34, Loss: 18862.22182540099, CE Loss: 1.1705909371376038
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 22092.3701171875
+Core L2: 40953.42167154948
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 35, Loss: -901.8403596083323, CE Loss: 0.8945463548103968
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -90.26499430338542
+Core L1: 933.0553487141927
+Core L2: 30.32042407989502
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 36, Loss: -862.4743414521217, CE Loss: 0.8712617456912994
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 887.0923283894857
+Core L2: 23.74671174089114
+mean_accuracy: 0.249
+worst_accuracy: 0.060
+accuracy_0_0: 0.095
+accuracy_0_1: 0.060
+accuracy_1_0: 0.863
+accuracy_1_1: 0.864
+===============================
+Epoch: 37, Loss: -9052.635868842402, CE Loss: 0.8100515852371851
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -2586.6036783854165
+Core L1: 12684.12050151825
+Core L2: 3630.6747103060284
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 38, Loss: 33620.542277266584, CE Loss: 1.1994108508030574
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -104.61275227864583
+Core L1: 30662.394317626953
+Core L2: 64281.73680448532
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 39, Loss: -496.68184757232666, CE Loss: 0.7273619224627813
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -36.11150105794271
+Core L1: 502.9930601119995
+Core L2: 5.583841086675723
+mean_accuracy: 0.269
+worst_accuracy: 0.002
+accuracy_0_0: 0.134
+accuracy_0_1: 0.002
+accuracy_1_0: 0.968
+accuracy_1_1: 0.984
+===============================
+Epoch: 40, Loss: -3808.490676879883, CE Loss: 0.7689734548330307
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -615.894287109375
+Core L1: 3993.767751057943
+Core L2: 184.50809025764465
+mean_accuracy: 0.218
+worst_accuracy: 0.000
+accuracy_0_0: 0.003
+accuracy_0_1: 0.000
+accuracy_1_0: 0.999
+accuracy_1_1: 1.000
+===============================
+Epoch: 41, Loss: -50786.002685546875, CE Loss: 0.8574318985144297
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -5434.268229166667
+Core L1: 103346.76635742188
+Core L2: 52559.90704345703
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 42, Loss: -74259.45239257812, CE Loss: 1.8827478388945262
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -2022.14501953125
+Core L1: 178381.5978190104
+Core L2: 104120.26351801555
+mean_accuracy: 0.777
+worst_accuracy: 0.006
+accuracy_0_0: 0.992
+accuracy_0_1: 0.990
+accuracy_1_0: 0.009
+accuracy_1_1: 0.006
+===============================
+Epoch: 43, Loss: -87050.57291666667, CE Loss: 2.1895980139573417
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -6562.342447916667
+Core L1: 217468.291015625
+Core L2: 130415.52807617188
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 44, Loss: -110848.53450520833, CE Loss: 1.2123275995254517
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -10914.969401041666
+Core L1: 165917.564453125
+Core L2: 55067.816243489586
+mean_accuracy: 0.783
+worst_accuracy: 0.000
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.000
+accuracy_1_1: 0.000
+===============================
+Epoch: 45, Loss: -170297.482421875, CE Loss: 1.485842987895012
+==ENCOURAGE EPOCH==
+Spur Regularizer: 0.0
+Core Regularizer: -11513.119791666666
+Core L1: 348562.5481770833
+Core L2: 178263.57845052084
+mean_accuracy: 0.779
+worst_accuracy: 0.022
+accuracy_0_0: 0.984
+accuracy_0_1: 0.992
+accuracy_1_0: 0.022
+accuracy_1_1: 0.030
+===============================
+Epoch: 46, Loss: 1.8959576139847438, CE Loss: 1.8959576139847438
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 47, Loss: 1.4148389548063278, CE Loss: 1.4148389548063278
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 48, Loss: 4.14026282231013, CE Loss: 4.14026282231013
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 49, Loss: 2.5856442749500275, CE Loss: 2.5856442749500275
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 50, Loss: 1.9443561335404713, CE Loss: 1.9443561335404713
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.783
+worst_accuracy: 0.001
+accuracy_0_0: 1.000
+accuracy_0_1: 1.000
+accuracy_1_0: 0.001
+accuracy_1_1: 0.001
+===============================
+Epoch: 51, Loss: 0.8425838251908621, CE Loss: 0.8425838251908621
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.386
+worst_accuracy: 0.137
+accuracy_0_0: 0.396
+accuracy_0_1: 0.137
+accuracy_1_0: 0.734
+accuracy_1_1: 0.837
+===============================
+Epoch: 52, Loss: 0.8220582753419876, CE Loss: 0.8220582753419876
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.783
+worst_accuracy: 0.005
+accuracy_0_0: 0.998
+accuracy_0_1: 1.000
+accuracy_1_0: 0.005
+accuracy_1_1: 0.006
+===============================
+Epoch: 53, Loss: 0.8926209360361099, CE Loss: 0.8926209360361099
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 54, Loss: 1.3677299618721008, CE Loss: 1.3677299618721008
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.218
+worst_accuracy: 0.000
+accuracy_0_0: 0.001
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+===============================
+Epoch: 55, Loss: 0.8792473822832108, CE Loss: 0.8792473822832108
+Spur Regularizer: 0.0
+Core Regularizer: 0.0
+Core L1: 0.0
+Core L2: 0.0
+mean_accuracy: 0.217
+worst_accuracy: 0.000
+accuracy_0_0: 0.000
+accuracy_0_1: 0.000
+accuracy_1_0: 1.000
+accuracy_1_1: 1.000
+Best worst_group accuracy: 0.686
+Training complete
