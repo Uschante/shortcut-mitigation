@@ -275,7 +275,10 @@ def calculate_loss_contributions(
     """Calculate regularization loss and contribution of each neuron type."""
     pos_samples = pos_samples.to(device)
     forward = forward_features_(model, pos_samples)
+
     suppressed_activations = forward * rel_masks
+    per_neuron_contribution = suppressed_activations.abs().sum(dim=(0, 2, 3))
+
     selected_loss_total = suppressed_activations.abs().sum()
     selected_loss_spur = suppressed_activations[:, spur_spec_neurons, :, :].abs().sum()
     selected_loss_core = suppressed_activations[:, core_spec_neurons, :, :].abs().sum()
@@ -287,7 +290,8 @@ def calculate_loss_contributions(
         selected_loss_spur,
         selected_loss_core,
         selected_loss_mixed,
-        selected_loss_irrelevant_neurons
+        selected_loss_irrelevant_neurons,
+        per_neuron_contribution
     )
 
 def calculate_regularization_value(
@@ -303,7 +307,7 @@ def calculate_regularization_value(
     irrelevant_neurons,
 ):
 
-    loss_total_pos_samples, loss_spur_pos_samples, loss_core_pos_samples, loss_mixed_pos_samples, loss_irrelevant_neurons_pos_samples = calculate_loss_contributions(
+    loss_total_pos_samples, loss_spur_pos_samples, loss_core_pos_samples, loss_mixed_pos_samples, loss_irrelevant_neurons_pos_samples, per_neuron_pos = calculate_loss_contributions(
         model,
         device,
         batch_pos_origs,
@@ -336,7 +340,7 @@ def calculate_regularization_value(
     if mask.any():
         x_class_0 = x[mask].detach().clone().requires_grad_()
 
-        loss_total_train_pool, loss_spur_train_pool, loss_core_train_pool, loss_mixed_train_pool, loss_irrelevant_neurons_train_pool = calculate_loss_contributions(
+        loss_total_train_pool, loss_spur_train_pool, loss_core_train_pool, loss_mixed_train_pool, loss_irrelevant_neurons_train_pool, per_neuron_train = calculate_loss_contributions(
             model,
             device,
             x_class_0,
@@ -366,6 +370,7 @@ def calculate_regularization_value(
         loss_core_train_pool = torch.tensor(0.0, device=device)
         loss_mixed_train_pool = torch.tensor(0.0, device=device)
         loss_irrelevant_neurons_train_pool = torch.tensor(0.0, device=device)
+        per_neuron_train = torch.zeros_like(per_neuron_pos)
 
     del avg_rel_mask
 
@@ -383,6 +388,8 @@ def calculate_regularization_value(
         "core contribution": loss_core_pos_samples + loss_core_train_pool,
         "mixed contribution": loss_mixed_pos_samples + loss_mixed_train_pool,
         "irrelevant neurons contribution": loss_irrelevant_neurons_pos_samples + loss_irrelevant_neurons_train_pool,
+
+        "per neuron contribution": per_neuron_pos + per_neuron_train,
 
         "n_spur": len(spur_spec_neurons),
         "n_core": len(core_spec_neurons),
@@ -489,6 +496,21 @@ def print_contribution_table(
         f"{total_contribution:>18.6g}"
         f"{(100.0 if total_contribution > 0 else 0.0):>17.1f}%"
     )
+
+def top_contributing_neurons(values, fraction=0.90):
+    if values.sum() == 0:
+        return set()
+
+    idx = torch.argsort(values, descending=True)
+    sorted_values = values[idx]
+    cumulative = torch.cumsum(sorted_values, dim=0) / sorted_values.sum()
+
+    n = torch.searchsorted(
+        cumulative,
+        torch.tensor(fraction)
+    ).item() + 1
+
+    return set(idx[:n].tolist())
 
 
 def main(
@@ -665,6 +687,9 @@ def main(
         epoch_irrelevant_neuron_count_core_term = 0
         epoch_total_neuron_count_core_term = 0
 
+        # contribution vectors
+        epoch_per_neuron_spur = torch.zeros(2048)
+        epoch_per_neuron_core = torch.zeros(2048)
 
         for x, y, *_ in train_loader:
             x = x.to(device).requires_grad_()
@@ -782,6 +807,12 @@ def main(
                 assert loss_dict_spur_term["n_core"] == loss_dict_core_term["n_core"]
                 assert loss_dict_spur_term["n_mixed"] == loss_dict_core_term["n_mixed"]
                 assert loss_dict_spur_term["n_irrelevant"] == loss_dict_core_term["n_irrelevant"]
+
+                spur_vec = loss_dict_spur_term["per neuron contribution"].detach().cpu()
+                core_vec = loss_dict_core_term["per neuron contribution"].detach().cpu()
+
+                epoch_per_neuron_spur += spur_vec
+                epoch_per_neuron_core += core_vec
                 
                 total = (
                     loss 
@@ -807,13 +838,26 @@ def main(
         n_batches = len(train_loader)
 
         print("===============================")
-        if epoch < epochs_regularization:
-            print("==EPOCH WITH SCORE REGULARIZATION==")
         print(f"Epoch: {epoch + 1}, Loss: {run_loss / n_batches}, CE Loss: {run_ce / n_batches}")
         print(f"Spur-L1 Regularizer: {run_regularization_spur / n_batches}")
         print(f"Core-L1 Regularizer: {run_regularization_core / n_batches}")
 
         if epoch < epochs_regularization:
+
+            spur_set = top_contributing_neurons(epoch_per_neuron_spur)
+            core_set = top_contributing_neurons(epoch_per_neuron_core)
+
+            shared = spur_set & core_set
+
+            spur_overlap = len(shared) / len(spur_set) if spur_set else 0.0
+            core_overlap = len(shared) / len(core_set) if core_set else 0.0
+            union = spur_set | core_set
+            jaccard = len(shared) / len(union) if union else 0.0
+
+            print(f"Spur overlap: {spur_overlap:.3f}")
+            print(f"Core overlap: {core_overlap:.3f}")
+            print(f"Jaccard: {jaccard:.3f}")
+
             print(f"\n=== NEURON TYPE CONTRIBUTION TO SPURIOUS REG TERM — EPOCH {epoch + 1} ===")
 
             print_contribution_table(
