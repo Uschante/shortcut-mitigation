@@ -854,6 +854,10 @@ def main(
             union = spur_set | core_set
             jaccard = len(shared) / len(union) if union else 0.0
 
+
+            print(f"Spur-L1 top neurons: {len(spur_set)}")
+            print(f"Core-L1 top neurons: {len(core_set)}")
+            print(f"Shared neurons: {len(shared)}")
             print(f"Spur overlap: {spur_overlap:.3f}")
             print(f"Core overlap: {core_overlap:.3f}")
             print(f"Jaccard: {jaccard:.3f}")
