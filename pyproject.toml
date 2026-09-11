@@ -37,6 +37,7 @@ dependencies = [
     "zennit",
     "zennit-crp[fast_img]",
     "hdbscan",
+    "grad-cam",
 ]
 requires-python = "~=3.12.0"
 
