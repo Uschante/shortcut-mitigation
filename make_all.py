@@ -28,11 +28,14 @@ checkpoint selection = highest validation WGA
 final reporting = test WGA and AVG at that checkpoint
 repeated-seed result = mean +/- sample std over three training seeds
 
-Scientific settings are shared by all methods. Defaults reproduce Experiments
-09/10: ResNet-50 checkpoint initialization, Adam, lr=1e-3, batch size 64, 45
-epochs, 20 regularized epochs, alpha=1, 250 training examples per class,
-training augmentation, positive-sample construction, and block_3 attribution.
-The only method-level difference is which channels the SCORE penalty selects.
+Scientific settings are shared by all methods. The fine-tuning dataset D_ft has
+1,000 samples: all 65 spurious-positive benign training samples, 435 other
+benign training samples, and 500 malignant training samples. Defaults use the
+paper-aligned alpha=0.05 while retaining the provided implementation's
+ResNet-50 checkpoint, Adam, lr=1e-3, batch size 64, 45 epochs, 20 regularized
+epochs, training augmentation, positive-mask construction, and block_3
+attribution. The only method-level difference is which channels the SCORE
+penalty selects.
 
 Normalization notes
 -------------------
@@ -83,6 +86,9 @@ SEEDS = [5555, 5556, 5557]
 # Training membership is selected once with the original seed, then reused for
 # every method and training seed. It is deliberately separate from SEEDS.
 DATASET_SELECTION_SEED = 5555
+D_FT_TOTAL_SIZE = 1000
+D_FT_SAMPLES_PER_CLASS = 500
+EXPECTED_SPURIOUS_POSITIVE_SAMPLES = 65
 
 RUN_CONFIGURATIONS: Sequence[Tuple[str, Optional[float]]] = (
     ("score", None),
@@ -93,12 +99,21 @@ RUN_CONFIGURATIONS: Sequence[Tuple[str, Optional[float]]] = (
 
 RECORD_LAYER = "block_3"
 RELEVANCE_THRESHOLD = 1e-12
-RESULT_SCHEMA_VERSION = 1
+RESULT_SCHEMA_VERSION = 2
 
 RESULT_FIELDS = [
     "method",
     "tau",
     "training_seed",
+    "alpha",
+    "d_ft_total_size",
+    "d_ft_benign_count",
+    "d_ft_malignant_count",
+    "d_ft_spurious_positive_count",
+    "d_ft_additional_benign_count",
+    "d_ft_sampled_malignant_count",
+    "dataset_selection_seed",
+    "d_ft_membership_sha256",
     "best_validation_wga",
     "selected_epoch",
     "validation_avg_at_selected_epoch",
@@ -120,8 +135,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data_path_masks_spur", default="data/processed/spur_pos_masks")
     parser.add_argument("--data_path_masks_core", default="data/processed/core_pos_masks")
     parser.add_argument("--output_dir", default="outputs/make_all")
-    parser.add_argument("--alpha", type=float, default=1.0)
-    parser.add_argument("--samples_per_class", type=int, default=250)
+    parser.add_argument("--alpha", type=float, default=0.05)
     parser.add_argument("--batch_size_fine_tuning", type=int, default=64)
     parser.add_argument("--epochs_total", type=int, default=45)
     parser.add_argument("--epochs_regularization", type=int, default=20)
@@ -179,6 +193,49 @@ def membership_digest(sample_ids: Sequence[str]) -> str:
     """Create an order-independent fingerprint for auditing dataset membership."""
     payload = "\n".join(sorted(str(sample_id) for sample_id in sample_ids))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def canonical_isic_sample_id(filename: str) -> str:
+    """Match one ISIC sample across original/mask representations by identity."""
+    stem = Path(str(filename)).stem
+    for representation_suffix in ("_spur", "_core"):
+        if stem.endswith(representation_suffix):
+            stem = stem[: -len(representation_suffix)]
+    if stem.startswith("ISIC_"):
+        stem = stem[len("ISIC_") :]
+    elif stem.startswith("_"):
+        stem = stem[1:]
+    if not stem:
+        raise ValueError(f"Cannot derive an ISIC sample ID from {filename!r}")
+    return stem
+
+
+def get_spurious_positive_sample_ids(data_path_org: str) -> List[str]:
+    """Read and validate the 65 positive-original identities without loading images."""
+    positives = get_isic(data_path=data_path_org, split="train", preprocessing=True)
+    filenames = list(map(str, positives.filename_array.tolist()))
+    canonical_ids = [canonical_isic_sample_id(filename) for filename in filenames]
+
+    if len(canonical_ids) != EXPECTED_SPURIOUS_POSITIVE_SAMPLES:
+        raise ValueError(
+            "Expected exactly "
+            f"{EXPECTED_SPURIOUS_POSITIVE_SAMPLES} spurious-positive originals, "
+            f"found {len(canonical_ids)} in {data_path_org}"
+        )
+    if len(set(canonical_ids)) != len(canonical_ids):
+        duplicates = sorted(
+            sample_id
+            for sample_id in set(canonical_ids)
+            if canonical_ids.count(sample_id) > 1
+        )
+        raise ValueError(f"Duplicate spurious-positive sample IDs: {duplicates}")
+    if set(map(int, positives.y_array.tolist())) != {0}:
+        raise ValueError("Every spurious-positive original must have benign label 0")
+    if set(map(int, positives.p_array.tolist())) != {1}:
+        raise ValueError("Every spurious-positive original must have patch label 1")
+    if set(map(int, positives.split_array.tolist())) != {SPLIT_MAPPINGS["train"]}:
+        raise ValueError("Every spurious-positive original must be marked as train")
+    return canonical_ids
 
 
 def verify_predefined_splits(
@@ -261,7 +318,8 @@ def verify_predefined_splits(
 
 def prepare_datasets(
     data_path: str,
-    samples_per_class: int,
+    samples_per_class: Optional[int] = None,
+    spurious_positive_sample_ids: Optional[Sequence[str]] = None,
 ) -> Tuple[Subset, ISICDataset, ISICDataset, Dict[str, object]]:
     train_transform = get_transform(
         target_resolution=(224, 224),
@@ -279,28 +337,224 @@ def prepare_datasets(
     testset = ISICDataset(data_path, split="test", transform=eval_transform)
 
     split_audit = verify_predefined_splits(trainset, valset, testset)
-    train_indices = balance_dataset(
-        trainset,
-        samples_per_class,
-        seed=DATASET_SELECTION_SEED,
-    )
-    train_subset = Subset(trainset, train_indices)
-    selected_ids = [str(trainset.filename_array[index]) for index in train_indices]
+    if spurious_positive_sample_ids is None:
+        # Compatibility path used by the earlier diagnostic script. The clean
+        # make_all.py entry point always supplies positive IDs and uses D_ft.
+        if samples_per_class is None:
+            raise ValueError("spurious-positive IDs are required to construct D_ft")
+        train_indices = balance_dataset(
+            trainset,
+            samples_per_class,
+            seed=DATASET_SELECTION_SEED,
+        )
+        train_subset = Subset(trainset, train_indices)
+        selected_ids = [str(trainset.filename_array[index]) for index in train_indices]
+        split_audit.update(
+            {
+                "training_subset_count": len(train_indices),
+                "samples_per_class": samples_per_class,
+                "dataset_selection_seed": DATASET_SELECTION_SEED,
+                "training_subset_membership_sha256": membership_digest(selected_ids),
+                "training_subset_sample_ids_in_selection_order": selected_ids,
+                "dataset_protocol": "legacy balanced subset for diagnostic only",
+            }
+        )
+        return train_subset, valset, testset, split_audit
 
+    positive_canonical_ids = list(map(str, spurious_positive_sample_ids))
+    if len(positive_canonical_ids) != EXPECTED_SPURIOUS_POSITIVE_SAMPLES:
+        raise ValueError(
+            f"D_ft requires {EXPECTED_SPURIOUS_POSITIVE_SAMPLES} positive IDs; "
+            f"received {len(positive_canonical_ids)}"
+        )
+    if len(set(positive_canonical_ids)) != len(positive_canonical_ids):
+        raise ValueError("Spurious-positive IDs for D_ft are not unique")
+
+    train_index_by_canonical_id: Dict[str, int] = {}
+    for index, filename in enumerate(trainset.filename_array):
+        canonical_id = canonical_isic_sample_id(str(filename))
+        if canonical_id in train_index_by_canonical_id:
+            raise ValueError(
+                f"Canonical sample ID {canonical_id!r} occurs more than once in "
+                "the predefined training split"
+            )
+        train_index_by_canonical_id[canonical_id] = index
+
+    missing_positive_ids = sorted(
+        set(positive_canonical_ids) - set(train_index_by_canonical_id)
+    )
+    if missing_positive_ids:
+        raise ValueError(
+            "Spurious-positive samples are missing from the predefined training "
+            f"split and D_ft cannot be constructed faithfully: {missing_positive_ids}"
+        )
+
+    positive_indices = [
+        train_index_by_canonical_id[sample_id]
+        for sample_id in positive_canonical_ids
+    ]
+    invalid_positive_rows = [
+        str(trainset.filename_array[index])
+        for index in positive_indices
+        if int(trainset.y_array[index]) != 0
+    ]
+    if invalid_positive_rows:
+        raise ValueError(
+            "Matched positive samples are not benign predefined-training rows: "
+            f"{invalid_positive_rows}"
+        )
+    positive_patch_metadata_mismatches = [
+        {
+            "canonical_sample_id": positive_canonical_ids[position],
+            "main_isic_filename": str(trainset.filename_array[index]),
+            "processed_positive_patches": 1,
+            "main_isic_patches": int(trainset.p_array[index]),
+        }
+        for position, index in enumerate(positive_indices)
+        if int(trainset.p_array[index]) != 1
+    ]
+
+    positive_index_set = set(positive_indices)
+    benign_candidates = [
+        index
+        for index, label in enumerate(trainset.y_array)
+        if int(label) == 0 and index not in positive_index_set
+    ]
+    malignant_candidates = [
+        index
+        for index, label in enumerate(trainset.y_array)
+        if int(label) == 1
+    ]
+    additional_benign_count = D_FT_SAMPLES_PER_CLASS - len(positive_indices)
+    if len(benign_candidates) < additional_benign_count:
+        raise ValueError(
+            f"Need {additional_benign_count} additional benign samples for D_ft, "
+            f"but only {len(benign_candidates)} are available"
+        )
+    if len(malignant_candidates) < D_FT_SAMPLES_PER_CLASS:
+        raise ValueError(
+            f"Need {D_FT_SAMPLES_PER_CLASS} malignant samples for D_ft, "
+            f"but only {len(malignant_candidates)} are available"
+        )
+
+    rng = np.random.default_rng(DATASET_SELECTION_SEED)
+    additional_benign_indices = rng.choice(
+        benign_candidates,
+        size=additional_benign_count,
+        replace=False,
+    ).tolist()
+    malignant_indices = rng.choice(
+        malignant_candidates,
+        size=D_FT_SAMPLES_PER_CLASS,
+        replace=False,
+    ).tolist()
+    d_ft_indices = positive_indices + additional_benign_indices + malignant_indices
+
+    if len(d_ft_indices) != D_FT_TOTAL_SIZE:
+        raise AssertionError(
+            f"D_ft has {len(d_ft_indices)} samples, expected {D_FT_TOTAL_SIZE}"
+        )
+    if len(set(d_ft_indices)) != len(d_ft_indices):
+        raise AssertionError("D_ft contains duplicate dataset indices")
+
+    d_ft_labels = [int(trainset.y_array[index]) for index in d_ft_indices]
+    benign_count = d_ft_labels.count(0)
+    malignant_count = d_ft_labels.count(1)
+    if benign_count != D_FT_SAMPLES_PER_CLASS:
+        raise AssertionError(
+            f"D_ft has {benign_count} benign samples, expected {D_FT_SAMPLES_PER_CLASS}"
+        )
+    if malignant_count != D_FT_SAMPLES_PER_CLASS:
+        raise AssertionError(
+            f"D_ft has {malignant_count} malignant samples, "
+            f"expected {D_FT_SAMPLES_PER_CLASS}"
+        )
+
+    d_ft_ids = [str(trainset.filename_array[index]) for index in d_ft_indices]
+    d_ft_canonical_ids = [canonical_isic_sample_id(sample_id) for sample_id in d_ft_ids]
+    positive_canonical_set = set(positive_canonical_ids)
+    included_positive_ids = [
+        sample_id
+        for sample_id in d_ft_canonical_ids
+        if sample_id in positive_canonical_set
+    ]
+    if (
+        len(included_positive_ids) != EXPECTED_SPURIOUS_POSITIVE_SAMPLES
+        or set(included_positive_ids) != positive_canonical_set
+    ):
+        raise AssertionError(
+            "Not every intended spurious-positive sample is included exactly once "
+            f"in D_ft: included {sorted(included_positive_ids)}"
+        )
+
+    val_canonical_ids = {
+        canonical_isic_sample_id(str(sample_id)) for sample_id in valset.filename_array
+    }
+    test_canonical_ids = {
+        canonical_isic_sample_id(str(sample_id)) for sample_id in testset.filename_array
+    }
+    d_ft_canonical_set = set(d_ft_canonical_ids)
+    if d_ft_canonical_set & val_canonical_ids:
+        raise AssertionError("D_ft overlaps the predefined validation split")
+    if d_ft_canonical_set & test_canonical_ids:
+        raise AssertionError("D_ft overlaps the predefined test split")
+
+    train_subset = Subset(trainset, d_ft_indices)
     split_audit.update(
         {
-            "training_subset_count": len(train_indices),
-            "samples_per_class": samples_per_class,
+            "dataset_protocol": "SCORE-style D_ft with retained positive samples",
             "dataset_selection_seed": DATASET_SELECTION_SEED,
-            "training_subset_membership_sha256": membership_digest(selected_ids),
-            "training_subset_sample_ids_in_selection_order": selected_ids,
+            "training_subset_count": len(d_ft_indices),
+            "training_subset_membership_sha256": membership_digest(d_ft_ids),
+            "training_subset_sample_ids_in_selection_order": d_ft_ids,
+            "d_ft": {
+                "total_size": len(d_ft_indices),
+                "benign_count": benign_count,
+                "malignant_count": malignant_count,
+                "intentionally_included_spurious_positive_count": len(
+                    positive_indices
+                ),
+                "additional_benign_count": len(additional_benign_indices),
+                "sampled_malignant_count": len(malignant_indices),
+                "spurious_positive_canonical_ids": positive_canonical_ids,
+                "positive_patch_metadata_mismatches": (
+                    positive_patch_metadata_mismatches
+                ),
+                "sample_ids_in_selection_order": d_ft_ids,
+                "canonical_sample_ids_in_selection_order": d_ft_canonical_ids,
+                "membership_sha256": membership_digest(d_ft_ids),
+                "validation_overlap_count": 0,
+                "test_overlap_count": 0,
+            },
             "note": (
-                "Experiments 09/10 appended validation to training. make_all.py uses "
-                "only this fixed subset of the predefined training split."
+                "D_ft uses only the predefined training split. Validation and test "
+                "remain exclusively evaluation splits."
             ),
         }
     )
     return train_subset, valset, testset, split_audit
+
+
+def assert_d_ft_membership(
+    train_subset: Subset,
+    expected_membership_sha256: str,
+) -> None:
+    """Ensure every method receives the exact audited D_ft membership."""
+    trainset = train_subset.dataset
+    indices = [int(index) for index in train_subset.indices]
+    sample_ids = [str(trainset.filename_array[index]) for index in indices]
+    labels = [int(trainset.y_array[index]) for index in indices]
+    if len(indices) != D_FT_TOTAL_SIZE:
+        raise AssertionError(f"D_ft size changed before a run: {len(indices)}")
+    if labels.count(0) != D_FT_SAMPLES_PER_CLASS:
+        raise AssertionError("D_ft benign count changed before a run")
+    if labels.count(1) != D_FT_SAMPLES_PER_CLASS:
+        raise AssertionError("D_ft malignant count changed before a run")
+    actual_digest = membership_digest(sample_ids)
+    if actual_digest != expected_membership_sha256:
+        raise AssertionError(
+            "D_ft membership differs from the audited membership shared by all runs"
+        )
 
 
 def get_batch_positive_samples(
@@ -317,6 +571,25 @@ def get_batch_positive_samples(
         )
     if len(originals) == 0:
         raise ValueError("The positive-sample dataset is empty")
+
+    original_ids = [
+        canonical_isic_sample_id(str(filename))
+        for filename in originals.filename_array
+    ]
+    mask_ids = [
+        canonical_isic_sample_id(str(filename)) for filename in masks.filename_array
+    ]
+    if len(set(original_ids)) != len(original_ids):
+        raise ValueError("Positive-original sample IDs are not unique")
+    if len(set(mask_ids)) != len(mask_ids):
+        raise ValueError("Positive-mask sample IDs are not unique")
+    if original_ids != mask_ids:
+        missing_masks = sorted(set(original_ids) - set(mask_ids))
+        unexpected_masks = sorted(set(mask_ids) - set(original_ids))
+        raise ValueError(
+            "Positive originals and masks are not aligned by sample identity and "
+            f"order; missing masks={missing_masks}, unexpected masks={unexpected_masks}"
+        )
 
     originals_loader = DataLoader(
         ISICDatasetAdapter(originals),
@@ -535,8 +808,28 @@ def build_run_spec(
         "training_membership_sha256": split_audit[
             "training_subset_membership_sha256"
         ],
+        "d_ft_membership_sha256": split_audit["d_ft"][
+            "membership_sha256"
+        ],
         "dataset_selection_seed": DATASET_SELECTION_SEED,
-        "samples_per_class": args.samples_per_class,
+        "d_ft_total_size": split_audit["d_ft"]["total_size"],
+        "d_ft_benign_count": split_audit["d_ft"]["benign_count"],
+        "d_ft_malignant_count": split_audit["d_ft"]["malignant_count"],
+        "d_ft_spurious_positive_count": split_audit["d_ft"][
+            "intentionally_included_spurious_positive_count"
+        ],
+        "d_ft_additional_benign_count": split_audit["d_ft"][
+            "additional_benign_count"
+        ],
+        "d_ft_sampled_malignant_count": split_audit["d_ft"][
+            "sampled_malignant_count"
+        ],
+        "d_ft_sample_ids_in_selection_order": split_audit["d_ft"][
+            "sample_ids_in_selection_order"
+        ],
+        "d_ft_positive_patch_metadata_mismatches": split_audit["d_ft"][
+            "positive_patch_metadata_mismatches"
+        ],
         "optimizer": "Adam",
         "learning_rate": args.lr,
         "batch_size": args.batch_size_fine_tuning,
@@ -590,6 +883,21 @@ def load_completed_result(
         or result["tau"] != expected_tau
         or result["training_seed"] != expected_seed
         or result["training_membership_sha256"] != expected_membership
+        or result["alpha"] != expected_run_spec["alpha"]
+        or result["d_ft_total_size"] != expected_run_spec["d_ft_total_size"]
+        or result["d_ft_benign_count"] != expected_run_spec["d_ft_benign_count"]
+        or result["d_ft_malignant_count"]
+        != expected_run_spec["d_ft_malignant_count"]
+        or result["d_ft_spurious_positive_count"]
+        != expected_run_spec["d_ft_spurious_positive_count"]
+        or result["d_ft_additional_benign_count"]
+        != expected_run_spec["d_ft_additional_benign_count"]
+        or result["d_ft_sampled_malignant_count"]
+        != expected_run_spec["d_ft_sampled_malignant_count"]
+        or result["dataset_selection_seed"]
+        != expected_run_spec["dataset_selection_seed"]
+        or result["d_ft_membership_sha256"]
+        != expected_run_spec["d_ft_membership_sha256"]
     ):
         return None, "result identity fields do not match the requested run"
 
@@ -687,6 +995,7 @@ def run_experiment(
     run_spec: Dict[str, object],
 ) -> Dict[str, object]:
     """Train one configuration, select by validation WGA, then test once."""
+    assert_d_ft_membership(train_subset, training_membership_sha256)
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -851,6 +1160,21 @@ def run_experiment(
         "method": method,
         "tau": tau,
         "training_seed": seed,
+        "alpha": alpha,
+        "d_ft_total_size": run_spec["d_ft_total_size"],
+        "d_ft_benign_count": run_spec["d_ft_benign_count"],
+        "d_ft_malignant_count": run_spec["d_ft_malignant_count"],
+        "d_ft_spurious_positive_count": run_spec[
+            "d_ft_spurious_positive_count"
+        ],
+        "d_ft_additional_benign_count": run_spec[
+            "d_ft_additional_benign_count"
+        ],
+        "d_ft_sampled_malignant_count": run_spec[
+            "d_ft_sampled_malignant_count"
+        ],
+        "dataset_selection_seed": run_spec["dataset_selection_seed"],
+        "d_ft_membership_sha256": run_spec["d_ft_membership_sha256"],
         "best_validation_wga": best_validation_wga,
         "selected_epoch": selected_epoch,
         "validation_avg_at_selected_epoch": validation_avg_at_selected_epoch,
@@ -936,10 +1260,15 @@ def main() -> None:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    spurious_positive_sample_ids = get_spurious_positive_sample_ids(
+        args.data_path_org
+    )
     train_subset, valset, testset, split_audit = prepare_datasets(
         data_path=data_path,
-        samples_per_class=args.samples_per_class,
+        spurious_positive_sample_ids=spurious_positive_sample_ids,
     )
+    split_audit["alpha"] = args.alpha
+    split_audit["d_ft"]["alpha"] = args.alpha
     write_json(output_dir / "split_audit.json", split_audit)
     training_membership_sha256 = str(
         split_audit["training_subset_membership_sha256"]
@@ -962,6 +1291,14 @@ def main() -> None:
             "Reuse result.json only when its schema, complete run specification, "
             "metrics, identity fields, and checkpoint path are valid."
         ),
+        "paper_alignment_changes": [
+            "SCORE regularization coefficient alpha changed from 1.0 to 0.05.",
+            (
+                "D_ft changed from 250 random samples per class to 500 per class: "
+                "all 65 spurious-positive benign samples plus 435 other benign "
+                "samples, and 500 sampled malignant samples."
+            ),
+        ],
         "normalized_inconsistencies": [
             (
                 "Experiments 09/10 appended validation to training; make_all.py "
@@ -986,7 +1323,27 @@ def main() -> None:
             "epochs_total": args.epochs_total,
             "epochs_regularization": args.epochs_regularization,
             "alpha": args.alpha,
-            "samples_per_class": args.samples_per_class,
+            "d_ft_total_size": split_audit["d_ft"]["total_size"],
+            "d_ft_benign_count": split_audit["d_ft"]["benign_count"],
+            "d_ft_malignant_count": split_audit["d_ft"]["malignant_count"],
+            "d_ft_intentionally_included_spurious_positive_count": split_audit[
+                "d_ft"
+            ]["intentionally_included_spurious_positive_count"],
+            "d_ft_additional_benign_count": split_audit["d_ft"][
+                "additional_benign_count"
+            ],
+            "d_ft_sampled_malignant_count": split_audit["d_ft"][
+                "sampled_malignant_count"
+            ],
+            "d_ft_membership_sha256": split_audit["d_ft"][
+                "membership_sha256"
+            ],
+            "d_ft_sample_ids_in_selection_order": split_audit["d_ft"][
+                "sample_ids_in_selection_order"
+            ],
+            "d_ft_positive_patch_metadata_mismatches": split_audit["d_ft"][
+                "positive_patch_metadata_mismatches"
+            ],
             "record_layer": RECORD_LAYER,
             "training_augmentation": True,
             "batch_norm_running_statistics_frozen": True,
