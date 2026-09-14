@@ -26,7 +26,7 @@ Evaluation protocol
 -------------------
 checkpoint selection = highest validation WGA
 final reporting = test WGA and AVG at that checkpoint
-repeated-seed result = mean +/- sample std over three training seeds
+repeated-seed result = mean +/- sample std over five training seeds
 
 Scientific settings are shared by all methods. The fine-tuning dataset D_ft has
 1,000 samples: all 65 spurious-positive benign training samples, 435 other
@@ -79,9 +79,9 @@ from shortcut_mitigation.timm_resnet import forward_features_, get_resnet50
 from shortcut_mitigation.train_baseline import evaluate
 
 
-# The original experiments used 5555. The other two fixed seeds extend it to a
+# The original experiments used 5555. The other four fixed seeds extend it to a
 # repeated-seed evaluation. These seeds control training randomness only.
-SEEDS = [5555, 5556, 5557]
+SEEDS = [5555, 5556, 5557, 5558, 5559]
 
 # Training membership is selected once with the original seed, then reused for
 # every method and training seed. It is deliberately separate from SEEDS.
