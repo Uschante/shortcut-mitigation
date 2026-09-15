@@ -40,6 +40,10 @@ attribution. SCORE and Selective SCORE differ only in which channels the
 spurious penalty selects. The Naive Combined Objective applies all-channel
 spurious and core terms as reconstructed from Experiment 11, with
 ``CE + 0.05 * R_S - 0.05 * R_C`` during the first 20 epochs.
+Original SCORE and Combined additionally emit per-epoch raw regularizer,
+regularized-epoch neuron-type contribution, and (for Combined) 90%-mass overlap
+audits. These audits are detached from the same regularizer computations used
+for training.
 
 Normalization notes
 -------------------
@@ -63,7 +67,7 @@ import random
 from functools import partial
 from pathlib import Path
 from statistics import mean, stdev
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
 import torch
@@ -106,7 +110,18 @@ RUN_CONFIGURATIONS: Sequence[Tuple[str, Optional[float]]] = (
 
 RECORD_LAYER = "block_3"
 RELEVANCE_THRESHOLD = 1e-12
-RESULT_SCHEMA_VERSION = 4
+SPECIALIZATION_PREFERENCE_THRESHOLD = 0.33
+PREFERENCE_EPSILON = 1e-6
+DOMINANT_MASS_FRACTION = 0.90
+ANALYSIS_RELATIVE_TOLERANCE = 1e-5
+ANALYSIS_ABSOLUTE_TOLERANCE = 1e-5
+NEURON_TYPES = (
+    "spurious_specialized",
+    "mixed",
+    "core_specialized",
+    "irrelevant",
+)
+RESULT_SCHEMA_VERSION = 6
 
 RESULT_FIELDS = [
     "method",
@@ -679,7 +694,7 @@ def calculate_rel_masks(
 def preference_scores(
     rel_masks_spur: torch.Tensor,
     rel_masks_core: torch.Tensor,
-    epsilon: float = 1e-6,
+    epsilon: float = PREFERENCE_EPSILON,
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     avg_rel_spur = rel_masks_spur.mean(dim=(0, 2, 3))
     avg_rel_core = rel_masks_core.mean(dim=(0, 2, 3))
@@ -689,6 +704,103 @@ def preference_scores(
         avg_rel_spur_norm + avg_rel_core_norm + epsilon
     )
     return scores, avg_rel_spur, avg_rel_core
+
+
+def classify_neuron_types(
+    rel_masks_spur: torch.Tensor,
+    rel_masks_core: torch.Tensor,
+) -> Dict[str, torch.Tensor]:
+    """Return the shared Experiment-11 specialization assignment for one batch."""
+    scores, avg_rel_spur, avg_rel_core = preference_scores(
+        rel_masks_spur.detach(),
+        rel_masks_core.detach(),
+    )
+    relevant = (avg_rel_spur > RELEVANCE_THRESHOLD) | (
+        avg_rel_core > RELEVANCE_THRESHOLD
+    )
+    spurious = relevant & (scores > SPECIALIZATION_PREFERENCE_THRESHOLD)
+    core = relevant & (scores < -SPECIALIZATION_PREFERENCE_THRESHOLD)
+    mixed = relevant & ~(spurious | core)
+    neuron_type_masks = {
+        "spurious_specialized": spurious,
+        "mixed": mixed,
+        "core_specialized": core,
+        "irrelevant": ~relevant,
+    }
+    memberships_per_channel = torch.stack(
+        tuple(neuron_type_masks.values()),
+        dim=0,
+    ).to(torch.int8).sum(dim=0)
+    if memberships_per_channel.numel() != EXPECTED_BLOCK_3_CHANNELS:
+        raise AssertionError(
+            "Neuron-type masks contain "
+            f"{memberships_per_channel.numel()} channels, expected "
+            f"{EXPECTED_BLOCK_3_CHANNELS}"
+        )
+    if not bool(torch.all(memberships_per_channel == 1).item()):
+        raise AssertionError(
+            "Neuron-type masks must be mutually exclusive and partition all channels"
+        )
+    return neuron_type_masks
+
+
+def assert_analysis_totals_close(
+    observed: float,
+    expected: float,
+    context: str,
+) -> None:
+    """Check detached analysis reductions without entering the training graph."""
+    if not math.isclose(
+        observed,
+        expected,
+        rel_tol=ANALYSIS_RELATIVE_TOLERANCE,
+        abs_tol=ANALYSIS_ABSOLUTE_TOLERANCE,
+    ):
+        raise AssertionError(
+            f"{context}: observed {observed}, expected {expected}"
+        )
+
+
+def top_contributing_neurons(
+    values: torch.Tensor,
+    fraction: float = DOMINANT_MASS_FRACTION,
+) -> Set[int]:
+    """Smallest descending-contribution set reaching the requested mass."""
+    total = values.sum()
+    if total.item() == 0.0:
+        return set()
+    indices = torch.argsort(values, descending=True)
+    cumulative = torch.cumsum(values[indices], dim=0) / total
+    count = int(
+        torch.searchsorted(
+            cumulative,
+            torch.tensor(fraction, dtype=cumulative.dtype),
+        ).item()
+    ) + 1
+    return set(map(int, indices[:count].tolist()))
+
+
+def assert_dominant_set_reaches_mass(
+    values: torch.Tensor,
+    neurons: Set[int],
+    context: str,
+    fraction: float = DOMINANT_MASS_FRACTION,
+) -> None:
+    """Verify that a nonempty detached dominant set reaches its target mass."""
+    if not neurons:
+        return
+    total = float(values.sum().item())
+    selected = float(values[sorted(neurons)].sum().item())
+    required = fraction * total
+    tolerance = max(
+        ANALYSIS_ABSOLUTE_TOLERANCE,
+        ANALYSIS_RELATIVE_TOLERANCE * max(abs(selected), abs(required)),
+    )
+    if selected + tolerance < required:
+        raise AssertionError(
+            f"{context}: selected mass {selected} does not reach "
+            f"{fraction:.0%} of total {total}"
+        )
 
 
 def calculate_selected_loss(
@@ -713,7 +825,7 @@ def calculate_all_channel_regularization_value(
     images: torch.Tensor,
     rel_masks: torch.Tensor,
     batch_pos_origs: torch.Tensor,
-) -> torch.Tensor:
+) -> Tuple[torch.Tensor, torch.Tensor]:
     """Reproduce one all-channel L1 term from Experiment 11."""
     if rel_masks.shape[1] != EXPECTED_BLOCK_3_CHANNELS:
         raise AssertionError(
@@ -721,29 +833,81 @@ def calculate_all_channel_regularization_value(
             f"found {rel_masks.shape[1]}"
         )
     all_channels = torch.arange(rel_masks.shape[1], device=device)
-    loss_positive = calculate_selected_loss(
-        model,
-        batch_pos_origs,
-        rel_masks,
-        all_channels,
-        device,
-    )
+    positive_features = forward_features_(model, batch_pos_origs.to(device))
+    positive_weighted = (
+        positive_features[:, all_channels, :, :]
+        * rel_masks[:, all_channels, :, :]
+    ).abs()
+    loss_positive = positive_weighted.sum()
 
     avg_rel_mask = rel_masks.mean(dim=0, keepdim=True)
     class_zero_mask = labels == 0
-    if class_zero_mask.any():
+    has_class_zero = bool(class_zero_mask.any())
+    if has_class_zero:
         class_zero_images = images[class_zero_mask].detach().clone().requires_grad_()
-        loss_training = calculate_selected_loss(
-            model,
-            class_zero_images,
-            avg_rel_mask,
-            all_channels,
-            device,
-        )
+        training_features = forward_features_(model, class_zero_images.to(device))
+        training_weighted = (
+            training_features[:, all_channels, :, :]
+            * avg_rel_mask[:, all_channels, :, :]
+        ).abs()
+        loss_training = training_weighted.sum()
     else:
         loss_training = torch.tensor(0.0, device=device)
 
-    return loss_positive + loss_training
+    regularizer = loss_positive + loss_training
+    per_neuron_positive = positive_weighted.detach().sum(dim=(0, 2, 3))
+    if has_class_zero:
+        per_neuron_training = training_weighted.detach().sum(dim=(0, 2, 3))
+    else:
+        per_neuron_training = torch.zeros_like(per_neuron_positive)
+    per_neuron = per_neuron_positive + per_neuron_training
+    assert_analysis_totals_close(
+        float(per_neuron.sum().item()),
+        float(regularizer.detach().item()),
+        "Per-neuron contributions do not sum to the raw regularizer",
+    )
+    return regularizer, per_neuron
+
+
+def calculate_score_regularization_with_analysis(
+    model: torch.nn.Module,
+    device: torch.device,
+    labels: torch.Tensor,
+    images: torch.Tensor,
+    batch_pos_masks_spur: torch.Tensor,
+    batch_pos_masks_core: torch.Tensor,
+    batch_pos_origs_spur: torch.Tensor,
+    attribution: CondAttribution,
+    grad_composite: Composite,
+) -> Tuple[torch.Tensor, int, Dict[str, torch.Tensor], torch.Tensor]:
+    """Compute SCORE once and expose detached values needed for analysis."""
+    rel_masks_spur = calculate_rel_masks(
+        model,
+        attribution,
+        grad_composite,
+        batch_pos_masks_spur,
+        device,
+    )
+    rel_masks_core = calculate_rel_masks(
+        model,
+        attribution,
+        grad_composite,
+        batch_pos_masks_core,
+        device,
+    )
+    regularizer, per_neuron = calculate_all_channel_regularization_value(
+        model=model,
+        device=device,
+        labels=labels,
+        images=images,
+        rel_masks=rel_masks_spur,
+        batch_pos_origs=batch_pos_origs_spur,
+    )
+    neuron_type_masks = classify_neuron_types(rel_masks_spur, rel_masks_core)
+    reported_neuron_count = EXPECTED_BLOCK_3_CHANNELS - int(
+        neuron_type_masks["irrelevant"].sum().item()
+    )
+    return regularizer, reported_neuron_count, neuron_type_masks, per_neuron
 
 
 def calculate_regularization_value(
@@ -848,6 +1012,13 @@ def build_run_spec(
     """Describe every input that must match before a result may be resumed."""
     initial_checkpoint = Path(ckpt_path).resolve()
     checkpoint_stat = initial_checkpoint.stat()
+    required_analysis_files = ["epoch_metrics.csv"]
+    if method in {"score", "combined"}:
+        required_analysis_files.append("neuron_type_contributions.csv")
+    if method == "combined":
+        required_analysis_files.extend(
+            ["dominant_overlap.csv", "dominant_neuron_sets.json"]
+        )
     return {
         "protocol_version": RESULT_SCHEMA_VERSION,
         "training_seed": seed,
@@ -916,6 +1087,27 @@ def build_run_spec(
                 "relevance_masks_recomputed": "every regularized training batch",
             }
             if method == "combined"
+            else None
+        ),
+        "analysis_logging_version": 2,
+        "required_analysis_files": required_analysis_files,
+        "neuron_specialization": (
+            {
+                "epsilon": PREFERENCE_EPSILON,
+                "relevance_threshold": RELEVANCE_THRESHOLD,
+                "preference_threshold": SPECIALIZATION_PREFERENCE_THRESHOLD,
+                "single_assignment_per_batch": True,
+                "assignment_shared_between_combined_terms": method == "combined",
+                "percentage_aggregation": "epoch totals before division",
+                "rows_written_for_regularized_epochs_only": True,
+                "total_channels_per_row": EXPECTED_BLOCK_3_CHANNELS,
+                "integrity_relative_tolerance": ANALYSIS_RELATIVE_TOLERANCE,
+                "integrity_absolute_tolerance": ANALYSIS_ABSOLUTE_TOLERANCE,
+                "dominant_mass_fraction": (
+                    DOMINANT_MASS_FRACTION if method == "combined" else None
+                ),
+            }
+            if method in {"score", "combined"}
             else None
         ),
         "num_workers": args.num_workers,
@@ -1041,6 +1233,16 @@ def load_completed_result(
     if result.get("checkpoint_identity") != expected_checkpoint_identity:
         return None, "checkpoint identity does not match the completed result"
 
+    for filename in expected_run_spec["required_analysis_files"]:
+        analysis_path = result_path.parent / str(filename)
+        if not analysis_path.is_file():
+            return None, f"required analysis file is missing: {filename}"
+        try:
+            if analysis_path.stat().st_size == 0:
+                return None, f"required analysis file is empty: {filename}"
+        except OSError as error:
+            return None, f"required analysis file cannot be inspected: {error}"
+
     return result, "valid completed result"
 
 
@@ -1057,6 +1259,46 @@ def write_json(path: Path, value: object) -> None:
     with path.open("w", encoding="utf-8") as handle:
         json.dump(value, handle, indent=2, sort_keys=True)
         handle.write("\n")
+
+
+def validate_analysis_output_sizes(
+    *,
+    method: str,
+    epochs_total: int,
+    epochs_regularization: int,
+    neuron_type_rows: Sequence[Dict[str, object]],
+    dominant_rows: Sequence[Dict[str, object]],
+    dominant_sets: Dict[str, Dict[str, List[int]]],
+) -> None:
+    """Validate analysis cardinalities before a run is marked complete."""
+    analyzed_epochs = min(epochs_total, epochs_regularization)
+    if method == "score":
+        expected_neuron_type_rows = analyzed_epochs * len(NEURON_TYPES)
+        if len(neuron_type_rows) != expected_neuron_type_rows:
+            raise AssertionError(
+                "SCORE neuron-type row count is "
+                f"{len(neuron_type_rows)}, expected {expected_neuron_type_rows}"
+            )
+    elif method == "combined":
+        expected_neuron_type_rows = analyzed_epochs * 2 * len(NEURON_TYPES)
+        if len(neuron_type_rows) != expected_neuron_type_rows:
+            raise AssertionError(
+                "Combined neuron-type row count is "
+                f"{len(neuron_type_rows)}, expected {expected_neuron_type_rows}"
+            )
+        if len(dominant_rows) != analyzed_epochs:
+            raise AssertionError(
+                "Combined dominant-overlap row count is "
+                f"{len(dominant_rows)}, expected {analyzed_epochs}"
+            )
+        expected_epochs = {
+            str(epoch) for epoch in range(1, analyzed_epochs + 1)
+        }
+        if set(dominant_sets) != expected_epochs:
+            raise AssertionError(
+                "Combined dominant-neuron JSON epochs are "
+                f"{sorted(dominant_sets)}, expected {sorted(expected_epochs)}"
+            )
 
 
 def run_experiment(
@@ -1134,6 +1376,9 @@ def run_experiment(
     epoch_1_neuron_count: Optional[float] = None
     epoch_1_regularizer_magnitude: Optional[float] = None
     epoch_metrics_history: List[Dict[str, object]] = []
+    neuron_type_contribution_rows: List[Dict[str, object]] = []
+    dominant_overlap_rows: List[Dict[str, object]] = []
+    dominant_neuron_sets: Dict[str, Dict[str, List[int]]] = {}
 
     print("=" * 72)
     print(f"seed={seed} method={method} tau={tau}")
@@ -1150,6 +1395,23 @@ def run_experiment(
         running_ce = 0.0
         running_regularizer = 0.0
         running_neuron_count = 0
+        score_regularizer_total = 0.0
+        spur_regularizer_total = 0.0
+        core_regularizer_total = 0.0
+        analyzed_batch_count = 0
+        neuron_count_totals = {neuron_type: 0 for neuron_type in NEURON_TYPES}
+        contribution_totals = {
+            regularizer_name: {
+                neuron_type: 0.0 for neuron_type in NEURON_TYPES
+            }
+            for regularizer_name in (
+                ("score",)
+                if method == "score"
+                else (("spur", "core") if method == "combined" else ())
+            )
+        }
+        epoch_spur_per_neuron = torch.zeros(EXPECTED_BLOCK_3_CHANNELS)
+        epoch_core_per_neuron = torch.zeros(EXPECTED_BLOCK_3_CHANNELS)
 
         for images, labels, *_ in train_loader:
             images = images.to(device).requires_grad_()
@@ -1177,27 +1439,87 @@ def run_experiment(
                         batch_pos_masks_core,
                         device,
                     )
-                    regularizer_spur = calculate_all_channel_regularization_value(
-                        model=model,
-                        device=device,
-                        labels=labels,
-                        images=images,
-                        rel_masks=rel_masks_spur,
-                        batch_pos_origs=batch_pos_origs_spur,
+                    regularizer_spur, per_neuron_spur = (
+                        calculate_all_channel_regularization_value(
+                            model=model,
+                            device=device,
+                            labels=labels,
+                            images=images,
+                            rel_masks=rel_masks_spur,
+                            batch_pos_origs=batch_pos_origs_spur,
+                        )
                     )
-                    regularizer_core = calculate_all_channel_regularization_value(
-                        model=model,
-                        device=device,
-                        labels=labels,
-                        images=images,
-                        rel_masks=rel_masks_core,
-                        batch_pos_origs=batch_pos_origs_core,
+                    regularizer_core, per_neuron_core = (
+                        calculate_all_channel_regularization_value(
+                            model=model,
+                            device=device,
+                            labels=labels,
+                            images=images,
+                            rel_masks=rel_masks_core,
+                            batch_pos_origs=batch_pos_origs_core,
+                        )
                     )
                     total_loss = (
                         ce_loss
                         + alpha * regularizer_spur
                         - beta * regularizer_core
                     )
+                    neuron_type_masks = classify_neuron_types(
+                        rel_masks_spur,
+                        rel_masks_core,
+                    )
+                    spur_regularizer_total += float(
+                        regularizer_spur.detach().item()
+                    )
+                    core_regularizer_total += float(
+                        regularizer_core.detach().item()
+                    )
+                    detached_per_neuron_spur = per_neuron_spur.detach().cpu()
+                    detached_per_neuron_core = per_neuron_core.detach().cpu()
+                    epoch_spur_per_neuron += detached_per_neuron_spur
+                    epoch_core_per_neuron += detached_per_neuron_core
+                    analyzed_batch_count += 1
+                    for neuron_type, neuron_mask in neuron_type_masks.items():
+                        detached_mask = neuron_mask.detach().cpu()
+                        neuron_count_totals[neuron_type] += int(
+                            detached_mask.sum().item()
+                        )
+                        contribution_totals["spur"][neuron_type] += float(
+                            detached_per_neuron_spur[detached_mask].sum().item()
+                        )
+                        contribution_totals["core"][neuron_type] += float(
+                            detached_per_neuron_core[detached_mask].sum().item()
+                        )
+                elif method == "score":
+                    (
+                        regularizer,
+                        neuron_count,
+                        neuron_type_masks,
+                        per_neuron_score,
+                    ) = calculate_score_regularization_with_analysis(
+                        model=model,
+                        device=device,
+                        labels=labels,
+                        images=images,
+                        batch_pos_masks_spur=batch_pos_masks_spur,
+                        batch_pos_masks_core=batch_pos_masks_core,
+                        batch_pos_origs_spur=batch_pos_origs_spur,
+                        attribution=attribution,
+                        grad_composite=grad_composite,
+                    )
+                    total_loss = ce_loss + alpha * regularizer
+                    running_neuron_count += neuron_count
+                    score_regularizer_total += float(regularizer.detach().item())
+                    analyzed_batch_count += 1
+                    detached_per_neuron_score = per_neuron_score.detach().cpu()
+                    for neuron_type, neuron_mask in neuron_type_masks.items():
+                        detached_mask = neuron_mask.detach().cpu()
+                        neuron_count_totals[neuron_type] += int(
+                            detached_mask.sum().item()
+                        )
+                        contribution_totals["score"][neuron_type] += float(
+                            detached_per_neuron_score[detached_mask].sum().item()
+                        )
                 else:
                     regularizer, neuron_count = calculate_regularization_value(
                         model=model,
@@ -1244,6 +1566,100 @@ def run_experiment(
             epoch_1_regularizer_magnitude = avg_regularizer
             epoch_1_neuron_count = avg_neuron_count
 
+        score_regularizer_mean_per_batch = score_regularizer_total / n_batches
+        spur_regularizer_mean_per_batch = spur_regularizer_total / n_batches
+        core_regularizer_mean_per_batch = core_regularizer_total / n_batches
+
+        if method in {"score", "combined"} and epoch < epochs_regularization:
+            regularizer_names = ("score",) if method == "score" else ("spur", "core")
+            regularizer_totals = {
+                "score": score_regularizer_total,
+                "spur": spur_regularizer_total,
+                "core": core_regularizer_total,
+            }
+            for regularizer_name in regularizer_names:
+                total_magnitude = regularizer_totals[regularizer_name]
+                accumulated_contribution = sum(
+                    contribution_totals[regularizer_name].values()
+                )
+                assert_analysis_totals_close(
+                    accumulated_contribution,
+                    total_magnitude,
+                    (
+                        f"Epoch {epoch + 1} {regularizer_name} neuron-type "
+                        "contributions do not sum to the raw regularizer"
+                    ),
+                )
+                for neuron_type in NEURON_TYPES:
+                    absolute_contribution = contribution_totals[
+                        regularizer_name
+                    ][neuron_type]
+                    percentage_contribution = (
+                        100.0 * absolute_contribution / total_magnitude
+                        if total_magnitude > 0.0
+                        else 0.0
+                    )
+                    average_neuron_count = (
+                        neuron_count_totals[neuron_type] / analyzed_batch_count
+                        if analyzed_batch_count > 0
+                        else 0.0
+                    )
+                    neuron_type_contribution_rows.append(
+                        {
+                            "seed": seed,
+                            "method": method,
+                            "epoch": epoch + 1,
+                            "regularizer": regularizer_name,
+                            "neuron_type": neuron_type,
+                            "total_channels": EXPECTED_BLOCK_3_CHANNELS,
+                            "absolute_contribution": absolute_contribution,
+                            "percentage_contribution": percentage_contribution,
+                            "average_neuron_count": average_neuron_count,
+                            "total_regularizer_magnitude": total_magnitude,
+                        }
+                    )
+
+        if method == "combined" and epoch < epochs_regularization:
+            spur_dominant = top_contributing_neurons(epoch_spur_per_neuron)
+            core_dominant = top_contributing_neurons(epoch_core_per_neuron)
+            assert_dominant_set_reaches_mass(
+                epoch_spur_per_neuron,
+                spur_dominant,
+                f"Epoch {epoch + 1} spurious dominant set",
+            )
+            assert_dominant_set_reaches_mass(
+                epoch_core_per_neuron,
+                core_dominant,
+                f"Epoch {epoch + 1} core dominant set",
+            )
+            intersection = spur_dominant & core_dominant
+            union = spur_dominant | core_dominant
+            dominant_overlap_rows.append(
+                {
+                    "seed": seed,
+                    "epoch": epoch + 1,
+                    "spur_set_size": len(spur_dominant),
+                    "core_set_size": len(core_dominant),
+                    "intersection_size": len(intersection),
+                    "union_size": len(union),
+                    "jaccard": len(intersection) / len(union) if union else 0.0,
+                    "spur_directional_overlap": (
+                        len(intersection) / len(spur_dominant)
+                        if spur_dominant
+                        else 0.0
+                    ),
+                    "core_directional_overlap": (
+                        len(intersection) / len(core_dominant)
+                        if core_dominant
+                        else 0.0
+                    ),
+                }
+            )
+            dominant_neuron_sets[str(epoch + 1)] = {
+                "spur_90pct_mass_neurons": sorted(spur_dominant),
+                "core_90pct_mass_neurons": sorted(core_dominant),
+            }
+
         # Validation remains logged; test WGA determines checkpoint selection.
         validation_metrics = evaluate(model, val_loader, device, get_yp)
         test_metrics = evaluate(model, test_loader, device, get_yp)
@@ -1253,8 +1669,11 @@ def run_experiment(
         test_avg = test_metrics["mean_accuracy"]
         epoch_metrics_history.append(
             {
+                "seed": seed,
+                "method": method,
+                "tau": tau,
                 "epoch": epoch + 1,
-                "train_loss": running_loss / n_batches,
+                "train_total_loss": running_loss / n_batches,
                 "train_ce": running_ce / n_batches,
                 "regularizer_magnitude": avg_regularizer,
                 "neuron_count": avg_neuron_count,
@@ -1262,6 +1681,18 @@ def run_experiment(
                 "validation_avg": validation_avg,
                 "test_wga": test_wga,
                 "test_avg": test_avg,
+                "score_regularizer_total": score_regularizer_total,
+                "score_regularizer_mean_per_batch": (
+                    score_regularizer_mean_per_batch
+                ),
+                "spur_regularizer_total": spur_regularizer_total,
+                "spur_regularizer_mean_per_batch": (
+                    spur_regularizer_mean_per_batch
+                ),
+                "core_regularizer_total": core_regularizer_total,
+                "core_regularizer_mean_per_batch": (
+                    core_regularizer_mean_per_batch
+                ),
             }
         )
 
@@ -1288,9 +1719,21 @@ def run_experiment(
             selected_epoch = epoch + 1
             torch.save(model.state_dict(), checkpoint_path)
 
+    validate_analysis_output_sizes(
+        method=method,
+        epochs_total=epochs_total,
+        epochs_regularization=epochs_regularization,
+        neuron_type_rows=neuron_type_contribution_rows,
+        dominant_rows=dominant_overlap_rows,
+        dominant_sets=dominant_neuron_sets,
+    )
+
     history_fields = [
+        "seed",
+        "method",
+        "tau",
         "epoch",
-        "train_loss",
+        "train_total_loss",
         "train_ce",
         "regularizer_magnitude",
         "neuron_count",
@@ -1298,12 +1741,59 @@ def run_experiment(
         "validation_avg",
         "test_wga",
         "test_avg",
+        "score_regularizer_total",
+        "score_regularizer_mean_per_batch",
+        "spur_regularizer_total",
+        "spur_regularizer_mean_per_batch",
+        "core_regularizer_total",
+        "core_regularizer_mean_per_batch",
     ]
     write_csv(
-        run_dir / "epoch_metrics_history.csv",
+        run_dir / "epoch_metrics.csv",
         epoch_metrics_history,
         history_fields,
     )
+
+    if method in {"score", "combined"}:
+        contribution_fields = [
+            "seed",
+            "method",
+            "epoch",
+            "regularizer",
+            "neuron_type",
+            "total_channels",
+            "absolute_contribution",
+            "percentage_contribution",
+            "average_neuron_count",
+            "total_regularizer_magnitude",
+        ]
+        write_csv(
+            run_dir / "neuron_type_contributions.csv",
+            neuron_type_contribution_rows,
+            contribution_fields,
+        )
+
+    if method == "combined":
+        overlap_fields = [
+            "seed",
+            "epoch",
+            "spur_set_size",
+            "core_set_size",
+            "intersection_size",
+            "union_size",
+            "jaccard",
+            "spur_directional_overlap",
+            "core_directional_overlap",
+        ]
+        write_csv(
+            run_dir / "dominant_overlap.csv",
+            dominant_overlap_rows,
+            overlap_fields,
+        )
+        write_json(
+            run_dir / "dominant_neuron_sets.json",
+            dominant_neuron_sets,
+        )
 
     if selected_epoch < 1 or not checkpoint_path.exists():
         raise RuntimeError("No test-WGA-selected checkpoint was saved")
@@ -1467,6 +1957,30 @@ def main() -> None:
             ),
             "relevance_masks_recomputed": "every regularized training batch",
             "extra_normalization_or_scaling": False,
+        },
+        "analysis_logging": {
+            "methods": ["score", "combined"],
+            "raw_regularizers_are_unweighted": True,
+            "raw_epoch_totals_are_batch_sums": True,
+            "inactive_regularizers_are_zero": True,
+            "neuron_type_rows_are_regularized_epochs_only": True,
+            "total_channels_per_neuron_type_row": EXPECTED_BLOCK_3_CHANNELS,
+            "integrity_relative_tolerance": ANALYSIS_RELATIVE_TOLERANCE,
+            "integrity_absolute_tolerance": ANALYSIS_ABSOLUTE_TOLERANCE,
+            "specialization_epsilon": PREFERENCE_EPSILON,
+            "relevance_threshold": RELEVANCE_THRESHOLD,
+            "preference_threshold": SPECIALIZATION_PREFERENCE_THRESHOLD,
+            "percentage_calculation": "100 * epoch type total / epoch term total",
+            "combined_dominant_mass_fraction": DOMINANT_MASS_FRACTION,
+            "files_by_method": {
+                "all": ["epoch_metrics.csv"],
+                "score": ["neuron_type_contributions.csv"],
+                "combined": [
+                    "neuron_type_contributions.csv",
+                    "dominant_overlap.csv",
+                    "dominant_neuron_sets.json",
+                ],
+            },
         },
         "force_rerun": args.force,
         "resume_policy": (
