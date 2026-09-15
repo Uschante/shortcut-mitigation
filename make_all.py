@@ -1,9 +1,8 @@
-"""Reproducibility entry point for the repeated-seed RQ2 evaluation.
+"""Reproducibility entry point for the final repeated-seed RQ2 evaluation.
 
-This script runs five canonical RQ2 configurations derived from Experiments
-09, 10, and 11:
+This script runs five thesis configurations:
 
-* original SCORE;
+* SCORE;
 * Selective SCORE with tau in {0.20, 0.33, 0.50};
 * the Naive Combined Objective.
 
@@ -16,46 +15,35 @@ to ignore completed results and rerun all 25 configurations.
 Data protocol
 -------------
 ``ISICDataset`` reads ``metadata_train_test_split.csv``. Its ``split`` column
-uses 0=train, 1=validation, and 2=test. Experiments 09 and 10 instantiated all
-three predefined splits, but concatenated validation into training and used
-test WGA for epoch-by-epoch checkpoint selection. For this controlled old-SCORE
-reproduction, the optimization dataset concatenates 250 randomly sampled
-examples per class from the predefined training split with the full predefined
-validation split. Test WGA and AVG are evaluated after every epoch, and highest
-test WGA selects the checkpoint.
+uses 0=train, 1=validation, and 2=test. The optimization dataset concatenates
+250 randomly sampled examples per class from the predefined training split
+with the full predefined validation split. The sampled training component uses
+training augmentation; the appended predefined-validation component uses
+deterministic preprocessing. Dataset membership is selected once with seed
+5555 and reused for every method and training seed. The appended
+predefined-validation component participates in gradient-based optimization,
+so its metrics are descriptive rather than independent validation estimates.
 
 Evaluation protocol
 -------------------
-epoch evaluation = validation WGA/AVG and test WGA/AVG after every epoch
+epoch evaluation = descriptive predefined-validation WGA/AVG and test WGA/AVG
+after every epoch
 checkpoint selection = highest test WGA (earliest epoch on ties)
 final reporting = test WGA and AVG from the selected epoch
 repeated-seed result = mean +/- sample std over five training seeds
 
-Scientific settings are shared by all methods. The fine-tuning dataset has 740
+Scientific settings are shared by all methods. The optimization dataset has 740
 samples: 250 sampled benign and 250 sampled malignant training examples plus
 all 240 validation examples. Spurious-positive examples are not forced into the
-sampled subset. Defaults use the paper-aligned alpha=0.05 while retaining the
-provided implementation's
-ResNet-50 checkpoint, Adam, lr=1e-3, batch size 64, 45 epochs, 20 regularized
-epochs, training augmentation, positive-mask construction, and block_3
-attribution. SCORE and Selective SCORE differ only in which channels the
-spurious penalty selects. The Naive Combined Objective applies all-channel
-spurious and core terms as reconstructed from Experiment 11, with
-``CE + 0.05 * R_S - 0.05 * R_C`` during the first 20 epochs.
-Original SCORE and Combined additionally emit per-epoch raw regularizer,
+sampled subset. Defaults use alpha=1.0 and beta=1.0 with ResNet-50, Adam,
+lr=1e-3, batch size 64, 45 epochs, 20 regularized epochs, frozen BatchNorm
+running statistics, positive-mask construction, and block_3 attribution. SCORE
+and Selective SCORE differ only in which channels the spurious penalty selects.
+The Naive Combined Objective uses ``CE + alpha * R_S - beta * R_C`` during the
+first 20 epochs. SCORE and Combined additionally emit per-epoch raw regularizer,
 regularized-epoch neuron-type contribution, and (for Combined) 90%-mass overlap
 audits. These audits are detached from the same regularizer computations used
 for training.
-
-Normalization notes
--------------------
-Experiment 09 and Experiment 10 otherwise share their scientific defaults, but
-their initial checkpoint thresholds differed (Experiment 09 used 0.65 in Python
-and 0.55 in its launcher; Experiment 10 used 0.0). A pre-existing threshold can
-prevent any checkpoint from being saved, so this script starts at negative
-infinity and always selects the observed maximum test WGA. Experiment 09
-also cleared the CUDA cache after each batch while Experiment 10 did not; that
-non-scientific memory-management difference is omitted from the shared loop.
 """
 
 import argparse
@@ -89,20 +77,16 @@ from shortcut_mitigation.timm_resnet import forward_features_, get_resnet50
 from shortcut_mitigation.train_baseline import evaluate
 
 
-# The original experiments used 5555. The other four fixed seeds extend it to a
-# repeated-seed evaluation. These seeds control training randomness only.
+# These seeds control training randomness only.
 SEEDS = [5555, 5556, 5557, 5558, 5559]
 
-# Training membership is selected once with the original seed, then reused for
-# every method and training seed. It is deliberately separate from SEEDS.
+# Optimization membership is selected once, then reused for every method and
+# training seed. It is deliberately separate from SEEDS.
 DATASET_SELECTION_SEED = 5555
-D_FT_TOTAL_SIZE = 1000
-D_FT_SAMPLES_PER_CLASS = 500
-EXPECTED_SPURIOUS_POSITIVE_SAMPLES = 65
-OLD_SCORE_SAMPLES_PER_CLASS = 250
-OLD_SCORE_SAMPLED_TRAIN_SIZE = 500
-OLD_SCORE_VALIDATION_SIZE = 240
-OLD_SCORE_OPTIMIZATION_SIZE = 740
+SAMPLES_PER_CLASS = 250
+SAMPLED_TRAIN_SIZE = 500
+APPENDED_VALIDATION_SIZE = 240
+OPTIMIZATION_DATASET_SIZE = 740
 COMBINED_BETA = 1.0
 EXPECTED_BLOCK_3_CHANNELS = 2048
 
@@ -207,8 +191,7 @@ def balance_dataset(dataset: Dataset, n_per_class: int, seed: int) -> List[int]:
         by_class.setdefault(int(label), []).append(index)
 
     indices: List[int] = []
-    # Preserve Experiment 09/10's class insertion order so seed 5555 selects
-    # the same examples as before, while decoupling selection from run seeds.
+    # Preserve class insertion order while decoupling selection from run seeds.
     for label, class_indices in by_class.items():
         if len(class_indices) < n_per_class:
             raise ValueError(
@@ -240,34 +223,6 @@ def canonical_isic_sample_id(filename: str) -> str:
     if not stem:
         raise ValueError(f"Cannot derive an ISIC sample ID from {filename!r}")
     return stem
-
-
-def get_spurious_positive_sample_ids(data_path_org: str) -> List[str]:
-    """Read and validate the 65 positive-original identities without loading images."""
-    positives = get_isic(data_path=data_path_org, split="train", preprocessing=True)
-    filenames = list(map(str, positives.filename_array.tolist()))
-    canonical_ids = [canonical_isic_sample_id(filename) for filename in filenames]
-
-    if len(canonical_ids) != EXPECTED_SPURIOUS_POSITIVE_SAMPLES:
-        raise ValueError(
-            "Expected exactly "
-            f"{EXPECTED_SPURIOUS_POSITIVE_SAMPLES} spurious-positive originals, "
-            f"found {len(canonical_ids)} in {data_path_org}"
-        )
-    if len(set(canonical_ids)) != len(canonical_ids):
-        duplicates = sorted(
-            sample_id
-            for sample_id in set(canonical_ids)
-            if canonical_ids.count(sample_id) > 1
-        )
-        raise ValueError(f"Duplicate spurious-positive sample IDs: {duplicates}")
-    if set(map(int, positives.y_array.tolist())) != {0}:
-        raise ValueError("Every spurious-positive original must have benign label 0")
-    if set(map(int, positives.p_array.tolist())) != {1}:
-        raise ValueError("Every spurious-positive original must have patch label 1")
-    if set(map(int, positives.split_array.tolist())) != {SPLIT_MAPPINGS["train"]}:
-        raise ValueError("Every spurious-positive original must be marked as train")
-    return canonical_ids
 
 
 def verify_predefined_splits(
@@ -350,8 +305,7 @@ def verify_predefined_splits(
 
 def prepare_datasets(
     data_path: str,
-    samples_per_class: Optional[int] = None,
-    spurious_positive_sample_ids: Optional[Sequence[str]] = None,
+    samples_per_class: int,
 ) -> Tuple[Dataset, ISICDataset, ISICDataset, Dict[str, object]]:
     train_transform = get_transform(
         target_resolution=(224, 224),
@@ -369,301 +323,125 @@ def prepare_datasets(
     testset = ISICDataset(data_path, split="test", transform=eval_transform)
 
     split_audit = verify_predefined_splits(trainset, valset, testset)
-    if spurious_positive_sample_ids is None:
-        if samples_per_class is None:
-            raise ValueError("samples_per_class is required for old SCORE sampling")
-        train_indices = balance_dataset(
-            trainset,
-            samples_per_class,
-            seed=DATASET_SELECTION_SEED,
-        )
-        sampled_train_subset = Subset(trainset, train_indices)
-        optimization_dataset = ConcatDataset([sampled_train_subset, valset])
-        selected_ids = [str(trainset.filename_array[index]) for index in train_indices]
-        validation_ids = list(map(str, valset.filename_array))
-        optimization_ids = selected_ids + validation_ids
-        sampled_labels = [int(trainset.y_array[index]) for index in train_indices]
-        sampled_groups = [int(trainset.group_array[index]) for index in train_indices]
-        validation_labels = list(map(int, valset.y_array.tolist()))
-        validation_groups = list(map(int, valset.group_array.tolist()))
-        sampled_class_counts = {
-            label: sampled_labels.count(label) for label in range(2)
-        }
-        sampled_group_counts = {
-            group: sampled_groups.count(group) for group in range(4)
-        }
-        validation_class_counts = {
-            label: validation_labels.count(label) for label in range(2)
-        }
-        validation_group_counts = {
-            group: validation_groups.count(group) for group in range(4)
-        }
-
-        if samples_per_class != OLD_SCORE_SAMPLES_PER_CLASS:
-            raise AssertionError(
-                "Old SCORE reproduction requires exactly "
-                f"{OLD_SCORE_SAMPLES_PER_CLASS} samples per class"
-            )
-        if len(sampled_train_subset) != OLD_SCORE_SAMPLED_TRAIN_SIZE:
-            raise AssertionError(
-                f"Sampled training subset has {len(sampled_train_subset)} samples, "
-                f"expected {OLD_SCORE_SAMPLED_TRAIN_SIZE}"
-            )
-        if sampled_class_counts != {0: 250, 1: 250}:
-            raise AssertionError(
-                f"Sampled training class counts are {sampled_class_counts}, "
-                "expected {0: 250, 1: 250}"
-            )
-        if len(valset) != OLD_SCORE_VALIDATION_SIZE:
-            raise AssertionError(
-                f"Validation subset has {len(valset)} samples, "
-                f"expected {OLD_SCORE_VALIDATION_SIZE}"
-            )
-        if len(optimization_dataset) != OLD_SCORE_OPTIMIZATION_SIZE:
-            raise AssertionError(
-                f"Optimization dataset has {len(optimization_dataset)} samples, "
-                f"expected {OLD_SCORE_OPTIMIZATION_SIZE}"
-            )
-
-        print(
-            "Sampled predefined-training subset: "
-            f"size={len(sampled_train_subset)} "
-            f"class_counts={sampled_class_counts} "
-            f"group_counts={sampled_group_counts}"
-        )
-        print(
-            "Appended predefined-validation subset: "
-            f"size={len(valset)} "
-            f"class_counts={validation_class_counts} "
-            f"group_counts={validation_group_counts}"
-        )
-        print(f"Optimization dataset size: {len(optimization_dataset)}")
-
-        optimization_labels = sampled_labels + validation_labels
-        split_audit.update(
-            {
-                "training_subset_count": len(optimization_dataset),
-                "samples_per_class": samples_per_class,
-                "dataset_selection_seed": DATASET_SELECTION_SEED,
-                "training_subset_membership_sha256": membership_digest(
-                    optimization_ids
-                ),
-                "training_subset_sample_ids_in_selection_order": optimization_ids,
-                "dataset_protocol": (
-                    "old SCORE: 250 sampled training samples per class plus full "
-                    "predefined validation split"
-                ),
-                "d_ft": {
-                    "total_size": len(optimization_dataset),
-                    "benign_count": optimization_labels.count(0),
-                    "malignant_count": optimization_labels.count(1),
-                    "intentionally_included_spurious_positive_count": 0,
-                    "additional_benign_count": sampled_class_counts[0],
-                    "sampled_malignant_count": sampled_class_counts[1],
-                    "spurious_positive_canonical_ids": [],
-                    "positive_patch_metadata_mismatches": [],
-                    "sample_ids_in_selection_order": optimization_ids,
-                    "canonical_sample_ids_in_selection_order": [
-                        canonical_isic_sample_id(sample_id)
-                        for sample_id in optimization_ids
-                    ],
-                    "membership_sha256": membership_digest(optimization_ids),
-                    "validation_overlap_count": len(valset),
-                    "test_overlap_count": 0,
-                    "sampled_training_component": {
-                        "total_size": len(sampled_train_subset),
-                        "class_counts": sampled_class_counts,
-                        "group_counts": sampled_group_counts,
-                        "transform": "training augmentation",
-                    },
-                    "validation_component": {
-                        "total_size": len(valset),
-                        "class_counts": validation_class_counts,
-                        "group_counts": validation_group_counts,
-                        "transform": "deterministic validation transform",
-                    },
-                },
-                "note": (
-                    "The full predefined validation dataset is both appended to the "
-                    "optimization dataset and retained for validation evaluation, "
-                    "matching the old SCORE protocol."
-                ),
-            }
-        )
-        return optimization_dataset, valset, testset, split_audit
-
-    positive_canonical_ids = list(map(str, spurious_positive_sample_ids))
-    if len(positive_canonical_ids) != EXPECTED_SPURIOUS_POSITIVE_SAMPLES:
-        raise ValueError(
-            f"D_ft requires {EXPECTED_SPURIOUS_POSITIVE_SAMPLES} positive IDs; "
-            f"received {len(positive_canonical_ids)}"
-        )
-    if len(set(positive_canonical_ids)) != len(positive_canonical_ids):
-        raise ValueError("Spurious-positive IDs for D_ft are not unique")
-
-    train_index_by_canonical_id: Dict[str, int] = {}
-    for index, filename in enumerate(trainset.filename_array):
-        canonical_id = canonical_isic_sample_id(str(filename))
-        if canonical_id in train_index_by_canonical_id:
-            raise ValueError(
-                f"Canonical sample ID {canonical_id!r} occurs more than once in "
-                "the predefined training split"
-            )
-        train_index_by_canonical_id[canonical_id] = index
-
-    missing_positive_ids = sorted(
-        set(positive_canonical_ids) - set(train_index_by_canonical_id)
+    train_indices = balance_dataset(
+        trainset,
+        samples_per_class,
+        seed=DATASET_SELECTION_SEED,
     )
-    if missing_positive_ids:
-        raise ValueError(
-            "Spurious-positive samples are missing from the predefined training "
-            f"split and D_ft cannot be constructed faithfully: {missing_positive_ids}"
-        )
-
-    positive_indices = [
-        train_index_by_canonical_id[sample_id]
-        for sample_id in positive_canonical_ids
-    ]
-    invalid_positive_rows = [
-        str(trainset.filename_array[index])
-        for index in positive_indices
-        if int(trainset.y_array[index]) != 0
-    ]
-    if invalid_positive_rows:
-        raise ValueError(
-            "Matched positive samples are not benign predefined-training rows: "
-            f"{invalid_positive_rows}"
-        )
-    positive_patch_metadata_mismatches = [
-        {
-            "canonical_sample_id": positive_canonical_ids[position],
-            "main_isic_filename": str(trainset.filename_array[index]),
-            "processed_positive_patches": 1,
-            "main_isic_patches": int(trainset.p_array[index]),
-        }
-        for position, index in enumerate(positive_indices)
-        if int(trainset.p_array[index]) != 1
-    ]
-
-    positive_index_set = set(positive_indices)
-    benign_candidates = [
-        index
-        for index, label in enumerate(trainset.y_array)
-        if int(label) == 0 and index not in positive_index_set
-    ]
-    malignant_candidates = [
-        index
-        for index, label in enumerate(trainset.y_array)
-        if int(label) == 1
-    ]
-    additional_benign_count = D_FT_SAMPLES_PER_CLASS - len(positive_indices)
-    if len(benign_candidates) < additional_benign_count:
-        raise ValueError(
-            f"Need {additional_benign_count} additional benign samples for D_ft, "
-            f"but only {len(benign_candidates)} are available"
-        )
-    if len(malignant_candidates) < D_FT_SAMPLES_PER_CLASS:
-        raise ValueError(
-            f"Need {D_FT_SAMPLES_PER_CLASS} malignant samples for D_ft, "
-            f"but only {len(malignant_candidates)} are available"
-        )
-
-    rng = np.random.default_rng(DATASET_SELECTION_SEED)
-    additional_benign_indices = rng.choice(
-        benign_candidates,
-        size=additional_benign_count,
-        replace=False,
-    ).tolist()
-    malignant_indices = rng.choice(
-        malignant_candidates,
-        size=D_FT_SAMPLES_PER_CLASS,
-        replace=False,
-    ).tolist()
-    d_ft_indices = positive_indices + additional_benign_indices + malignant_indices
-
-    if len(d_ft_indices) != D_FT_TOTAL_SIZE:
-        raise AssertionError(
-            f"D_ft has {len(d_ft_indices)} samples, expected {D_FT_TOTAL_SIZE}"
-        )
-    if len(set(d_ft_indices)) != len(d_ft_indices):
-        raise AssertionError("D_ft contains duplicate dataset indices")
-
-    d_ft_labels = [int(trainset.y_array[index]) for index in d_ft_indices]
-    benign_count = d_ft_labels.count(0)
-    malignant_count = d_ft_labels.count(1)
-    if benign_count != D_FT_SAMPLES_PER_CLASS:
-        raise AssertionError(
-            f"D_ft has {benign_count} benign samples, expected {D_FT_SAMPLES_PER_CLASS}"
-        )
-    if malignant_count != D_FT_SAMPLES_PER_CLASS:
-        raise AssertionError(
-            f"D_ft has {malignant_count} malignant samples, "
-            f"expected {D_FT_SAMPLES_PER_CLASS}"
-        )
-
-    d_ft_ids = [str(trainset.filename_array[index]) for index in d_ft_indices]
-    d_ft_canonical_ids = [canonical_isic_sample_id(sample_id) for sample_id in d_ft_ids]
-    positive_canonical_set = set(positive_canonical_ids)
-    included_positive_ids = [
-        sample_id
-        for sample_id in d_ft_canonical_ids
-        if sample_id in positive_canonical_set
-    ]
-    if (
-        len(included_positive_ids) != EXPECTED_SPURIOUS_POSITIVE_SAMPLES
-        or set(included_positive_ids) != positive_canonical_set
-    ):
-        raise AssertionError(
-            "Not every intended spurious-positive sample is included exactly once "
-            f"in D_ft: included {sorted(included_positive_ids)}"
-        )
-
-    val_canonical_ids = {
-        canonical_isic_sample_id(str(sample_id)) for sample_id in valset.filename_array
+    sampled_train_subset = Subset(trainset, train_indices)
+    optimization_dataset = ConcatDataset([sampled_train_subset, valset])
+    selected_ids = [str(trainset.filename_array[index]) for index in train_indices]
+    validation_ids = list(map(str, valset.filename_array))
+    optimization_ids = selected_ids + validation_ids
+    sampled_labels = [int(trainset.y_array[index]) for index in train_indices]
+    sampled_groups = [int(trainset.group_array[index]) for index in train_indices]
+    validation_labels = list(map(int, valset.y_array.tolist()))
+    validation_groups = list(map(int, valset.group_array.tolist()))
+    sampled_class_counts = {
+        label: sampled_labels.count(label) for label in range(2)
     }
-    test_canonical_ids = {
-        canonical_isic_sample_id(str(sample_id)) for sample_id in testset.filename_array
+    sampled_group_counts = {
+        group: sampled_groups.count(group) for group in range(4)
     }
-    d_ft_canonical_set = set(d_ft_canonical_ids)
-    if d_ft_canonical_set & val_canonical_ids:
-        raise AssertionError("D_ft overlaps the predefined validation split")
-    if d_ft_canonical_set & test_canonical_ids:
-        raise AssertionError("D_ft overlaps the predefined test split")
+    validation_class_counts = {
+        label: validation_labels.count(label) for label in range(2)
+    }
+    validation_group_counts = {
+        group: validation_groups.count(group) for group in range(4)
+    }
 
-    train_subset = Subset(trainset, d_ft_indices)
+    if samples_per_class != SAMPLES_PER_CLASS:
+        raise AssertionError(
+            "The final thesis protocol requires exactly "
+            f"{SAMPLES_PER_CLASS} samples per class"
+        )
+    if len(sampled_train_subset) != SAMPLED_TRAIN_SIZE:
+        raise AssertionError(
+            f"Sampled training subset has {len(sampled_train_subset)} samples, "
+            f"expected {SAMPLED_TRAIN_SIZE}"
+        )
+    if sampled_class_counts != {0: SAMPLES_PER_CLASS, 1: SAMPLES_PER_CLASS}:
+        raise AssertionError(
+            f"Sampled training class counts are {sampled_class_counts}, "
+            f"expected {{0: {SAMPLES_PER_CLASS}, 1: {SAMPLES_PER_CLASS}}}"
+        )
+    if len(valset) != APPENDED_VALIDATION_SIZE:
+        raise AssertionError(
+            f"Validation subset has {len(valset)} samples, "
+            f"expected {APPENDED_VALIDATION_SIZE}"
+        )
+    if len(optimization_dataset) != OPTIMIZATION_DATASET_SIZE:
+        raise AssertionError(
+            f"Optimization dataset has {len(optimization_dataset)} samples, "
+            f"expected {OPTIMIZATION_DATASET_SIZE}"
+        )
+
+    print(
+        "Sampled predefined-training subset: "
+        f"size={len(sampled_train_subset)} "
+        f"class_counts={sampled_class_counts} "
+        f"group_counts={sampled_group_counts}"
+    )
+    print(
+        "Appended predefined-validation subset: "
+        f"size={len(valset)} "
+        f"class_counts={validation_class_counts} "
+        f"group_counts={validation_group_counts}"
+    )
+    print(f"Optimization dataset size: {len(optimization_dataset)}")
+
+    optimization_labels = sampled_labels + validation_labels
     split_audit.update(
         {
-            "dataset_protocol": "SCORE-style D_ft with retained positive samples",
+            "training_subset_count": len(optimization_dataset),
+            "samples_per_class": samples_per_class,
             "dataset_selection_seed": DATASET_SELECTION_SEED,
-            "training_subset_count": len(d_ft_indices),
-            "training_subset_membership_sha256": membership_digest(d_ft_ids),
-            "training_subset_sample_ids_in_selection_order": d_ft_ids,
+            "training_subset_membership_sha256": membership_digest(
+                optimization_ids
+            ),
+            "training_subset_sample_ids_in_selection_order": optimization_ids,
+            "dataset_protocol": (
+                "250 sampled training samples per class plus the full predefined "
+                "validation split"
+            ),
             "d_ft": {
-                "total_size": len(d_ft_indices),
-                "benign_count": benign_count,
-                "malignant_count": malignant_count,
-                "intentionally_included_spurious_positive_count": len(
-                    positive_indices
-                ),
-                "additional_benign_count": len(additional_benign_indices),
-                "sampled_malignant_count": len(malignant_indices),
-                "spurious_positive_canonical_ids": positive_canonical_ids,
-                "positive_patch_metadata_mismatches": (
-                    positive_patch_metadata_mismatches
-                ),
-                "sample_ids_in_selection_order": d_ft_ids,
-                "canonical_sample_ids_in_selection_order": d_ft_canonical_ids,
-                "membership_sha256": membership_digest(d_ft_ids),
-                "validation_overlap_count": 0,
+                "total_size": len(optimization_dataset),
+                "benign_count": optimization_labels.count(0),
+                "malignant_count": optimization_labels.count(1),
+                "intentionally_included_spurious_positive_count": 0,
+                "additional_benign_count": sampled_class_counts[0],
+                "sampled_malignant_count": sampled_class_counts[1],
+                "spurious_positive_canonical_ids": [],
+                "positive_patch_metadata_mismatches": [],
+                "sample_ids_in_selection_order": optimization_ids,
+                "canonical_sample_ids_in_selection_order": [
+                    canonical_isic_sample_id(sample_id)
+                    for sample_id in optimization_ids
+                ],
+                "membership_sha256": membership_digest(optimization_ids),
+                "validation_overlap_count": len(valset),
                 "test_overlap_count": 0,
+                "sampled_training_component": {
+                    "total_size": len(sampled_train_subset),
+                    "class_counts": sampled_class_counts,
+                    "group_counts": sampled_group_counts,
+                    "transform": "training augmentation",
+                },
+                "validation_component": {
+                    "total_size": len(valset),
+                    "class_counts": validation_class_counts,
+                    "group_counts": validation_group_counts,
+                    "transform": "deterministic validation transform",
+                },
             },
             "note": (
-                "D_ft uses only the predefined training split. Validation and test "
-                "remain exclusively evaluation splits."
+                "The full predefined validation dataset is both appended to the "
+                "optimization dataset and retained for descriptive validation "
+                "evaluation."
             ),
         }
     )
-    return train_subset, valset, testset, split_audit
+    return optimization_dataset, valset, testset, split_audit
 
 
 def dataset_sample_ids(dataset: Dataset) -> List[str]:
@@ -682,12 +460,12 @@ def dataset_sample_ids(dataset: Dataset) -> List[str]:
     raise TypeError(f"Cannot audit sample IDs for dataset type {type(dataset).__name__}")
 
 
-def assert_d_ft_membership(
+def assert_optimization_membership(
     train_subset: Dataset,
     expected_membership_sha256: str,
 ) -> None:
     """Ensure every method receives the exact audited optimization membership."""
-    if len(train_subset) != OLD_SCORE_OPTIMIZATION_SIZE:
+    if len(train_subset) != OPTIMIZATION_DATASET_SIZE:
         raise AssertionError(
             f"Optimization dataset size changed before a run: {len(train_subset)}"
         )
@@ -703,7 +481,7 @@ def get_batch_positive_samples(
     data_path_orig: str,
     data_path_masks: str,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Load all paired original/masked positive samples as in Experiments 09/10."""
+    """Load and validate all paired original/masked positive samples."""
     originals = get_isic(data_path=data_path_orig, split="train", preprocessing=True)
     masks = get_isic(data_path=data_path_masks, split="train", preprocessing=True)
 
@@ -792,7 +570,7 @@ def calculate_rel_masks(
     batch_pos_masks: torch.Tensor,
     device: torch.device,
 ) -> torch.Tensor:
-    """Compute ReLU(relevance * activation) at block_3, as in Experiments 09/10."""
+    """Compute ReLU(relevance * activation) at block_3."""
     masks = batch_pos_masks.to(device).requires_grad_()
     _ = model(masks)
     attr = attribution(
@@ -826,7 +604,7 @@ def classify_neuron_types(
     rel_masks_spur: torch.Tensor,
     rel_masks_core: torch.Tensor,
 ) -> Dict[str, torch.Tensor]:
-    """Return the shared Experiment-11 specialization assignment for one batch."""
+    """Return the shared specialization assignment for one batch."""
     scores, avg_rel_spur, avg_rel_core = preference_scores(
         rel_masks_spur.detach(),
         rel_masks_core.detach(),
@@ -942,7 +720,7 @@ def calculate_all_channel_regularization_value(
     rel_masks: torch.Tensor,
     batch_pos_origs: torch.Tensor,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Reproduce one all-channel L1 term from Experiment 11."""
+    """Compute one all-channel L1 regularization term."""
     if rel_masks.shape[1] != EXPECTED_BLOCK_3_CHANNELS:
         raise AssertionError(
             f"Expected {EXPECTED_BLOCK_3_CHANNELS} block_3 channels, "
@@ -1059,9 +837,8 @@ def calculate_regularization_value(
     )
 
     if method == "score":
-        # Original SCORE penalizes all channels. For its reported neuron count,
-        # Experiment 09's corresponding analysis defines contributing neurons as
-        # all channels not classified as irrelevant by its relevance threshold.
+        # SCORE penalizes all channels. Its reported neuron count includes all
+        # channels not classified as irrelevant by the relevance threshold.
         selected_neurons = torch.arange(rel_masks_spur.shape[1], device=device)
         relevant = (avg_rel_spur > RELEVANCE_THRESHOLD) | (
             avg_rel_core > RELEVANCE_THRESHOLD
@@ -1451,7 +1228,7 @@ def run_experiment(
     run_spec: Dict[str, object],
 ) -> Dict[str, object]:
     """Train one configuration and select the earliest epoch with maximum test WGA."""
-    assert_d_ft_membership(train_subset, training_membership_sha256)
+    assert_optimization_membership(train_subset, training_membership_sha256)
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -1676,7 +1453,7 @@ def run_experiment(
             raise AssertionError(f"BN running stats moved by {drift}; freeze_bn failed")
 
         n_batches = len(train_loader)
-        # Combined has two oppositely signed terms, so the legacy single-term
+        # Combined has two oppositely signed terms, so the single-term
         # magnitude and neuron-count fields are intentionally not applicable.
         avg_regularizer = (
             running_regularizer / n_batches if method != "combined" else None
@@ -2040,7 +1817,7 @@ def main() -> None:
 
     train_subset, valset, testset, split_audit = prepare_datasets(
         data_path=data_path,
-        samples_per_class=OLD_SCORE_SAMPLES_PER_CLASS,
+        samples_per_class=SAMPLES_PER_CLASS,
     )
     split_audit["alpha"] = args.alpha
     split_audit["d_ft"]["alpha"] = args.alpha
@@ -2066,7 +1843,7 @@ def main() -> None:
         "combined_objective_reference": (
             "11_do_spur_l1_and_core_l1_act_on_the_same_neurons.py"
         ),
-        "combined_objective": "CE + 0.05 * R_S - 0.05 * R_C",
+        "combined_objective": "CE + alpha * R_S - beta * R_C",
         "combined_regularizers": {
             "R_S": (
                 "all-channel absolute-sum block_3 magnitude on spurious-positive "
@@ -2108,20 +1885,6 @@ def main() -> None:
             "Reuse result.json only when its schema, complete run specification, "
             "metrics, identity fields, and checkpoint path are valid."
         ),
-        "paper_alignment_changes": [
-            "SCORE regularization coefficient alpha changed from 1.0 to 0.05.",
-        ],
-        "normalized_inconsistencies": [
-            (
-                "Experiment 09 and 10 used different initial best-WGA floors; "
-                "make_all.py starts at negative infinity and selects the maximum "
-                "observed test WGA."
-            ),
-            (
-                "Experiment 09 cleared the CUDA cache per batch while Experiment "
-                "10 did not; the shared loop omits this non-scientific difference."
-            ),
-        ],
         "scientific_settings": {
             "model_name": model_name,
             "initial_checkpoint": initial_ckpt_path,
@@ -2214,17 +1977,15 @@ def main() -> None:
                 print(f"--force: rerunning seed={seed} method={method} tau={tau}")
 
             if positive_batches is None:
-                # Keep the exact positive-sample construction used by
-                # Experiments 09/10, but load image tensors only when at least
-                # one configuration actually needs training.
+                # Load positive-sample tensors only when at least one
+                # configuration actually needs training.
                 batch_pos_origs_spur, batch_pos_masks_spur = (
                     get_batch_positive_samples(
                         args.data_path_org,
                         args.data_path_masks_spur,
                     )
                 )
-                # Experiment 11 uses the corresponding originals with the core
-                # masks. Keep them for Combined while preserving identity checks.
+                # Combined uses corresponding originals with the core masks.
                 batch_pos_origs_core, batch_pos_masks_core = (
                     get_batch_positive_samples(
                         args.data_path_org,
