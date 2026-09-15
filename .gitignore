@@ -192,3 +192,4 @@ cython_debug/
 
 # developer notebooks and sciprts
 notebooks/developer_notebook.ipynb
+slurm_scripts/*
