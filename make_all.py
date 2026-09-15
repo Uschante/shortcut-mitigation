@@ -18,14 +18,16 @@ Data protocol
 ``ISICDataset`` reads ``metadata_train_test_split.csv``. Its ``split`` column
 uses 0=train, 1=validation, and 2=test. Experiments 09 and 10 instantiated all
 three predefined splits, but concatenated validation into training and used
-test WGA for epoch-by-epoch checkpoint selection. This entry point corrects
-that protocol: validation is never included in training, and test is evaluated
-exactly once per run after the validation-selected checkpoint has been loaded.
+test WGA for epoch-by-epoch checkpoint selection. This entry point preserves
+the predefined split boundaries while following that selection behavior: test
+WGA and AVG are evaluated after every epoch, and highest test WGA selects the
+checkpoint.
 
 Evaluation protocol
 -------------------
-checkpoint selection = highest validation WGA
-final reporting = test WGA and AVG at that checkpoint
+epoch evaluation = validation WGA/AVG and test WGA/AVG after every epoch
+checkpoint selection = highest test WGA (earliest epoch on ties)
+final reporting = test WGA and AVG from the selected epoch
 repeated-seed result = mean +/- sample std over five training seeds
 
 Scientific settings are shared by all methods. The fine-tuning dataset D_ft has
@@ -43,7 +45,7 @@ Experiment 09 and Experiment 10 otherwise share their scientific defaults, but
 their initial checkpoint thresholds differed (Experiment 09 used 0.65 in Python
 and 0.55 in its launcher; Experiment 10 used 0.0). A pre-existing threshold can
 prevent any checkpoint from being saved, so this script starts at negative
-infinity and always selects the observed maximum validation WGA. Experiment 09
+infinity and always selects the observed maximum test WGA. Experiment 09
 also cleared the CUDA cache after each batch while Experiment 10 did not; that
 non-scientific memory-management difference is omitted from the shared loop.
 """
@@ -99,7 +101,7 @@ RUN_CONFIGURATIONS: Sequence[Tuple[str, Optional[float]]] = (
 
 RECORD_LAYER = "block_3"
 RELEVANCE_THRESHOLD = 1e-12
-RESULT_SCHEMA_VERSION = 2
+RESULT_SCHEMA_VERSION = 3
 
 RESULT_FIELDS = [
     "method",
@@ -114,11 +116,11 @@ RESULT_FIELDS = [
     "d_ft_sampled_malignant_count",
     "dataset_selection_seed",
     "d_ft_membership_sha256",
-    "best_validation_wga",
+    "best_test_wga",
     "selected_epoch",
+    "test_avg_at_selected_epoch",
+    "validation_wga_at_selected_epoch",
     "validation_avg_at_selected_epoch",
-    "test_wga",
-    "test_avg",
     "epoch_1_neuron_count",
     "epoch_1_regularizer_magnitude",
     "checkpoint_path",
@@ -842,8 +844,8 @@ def build_run_spec(
         "relevance_threshold": RELEVANCE_THRESHOLD,
         "training_augmentation": True,
         "batch_norm_running_statistics_frozen": True,
-        "checkpoint_selection": "highest validation WGA; earliest epoch on ties",
-        "test_evaluations_per_completed_run": 1,
+        "checkpoint_selection": "highest test WGA; earliest epoch on ties",
+        "test_evaluations_per_completed_run": args.epochs_total,
     }
 
 
@@ -908,10 +910,10 @@ def load_completed_result(
         return None, "selected_epoch is invalid"
 
     bounded_metric_fields = (
-        "best_validation_wga",
+        "best_test_wga",
+        "test_avg_at_selected_epoch",
+        "validation_wga_at_selected_epoch",
         "validation_avg_at_selected_epoch",
-        "test_wga",
-        "test_avg",
     )
     for field in bounded_metric_fields:
         value = result[field]
@@ -939,13 +941,13 @@ def load_completed_result(
     if saved_checkpoint_path != expected_checkpoint_path:
         return None, "checkpoint path does not match the requested run"
     if not expected_checkpoint_path.is_file():
-        return None, "validation-selected checkpoint is missing"
+        return None, "test-WGA-selected checkpoint is missing"
     try:
         checkpoint_stat = expected_checkpoint_path.stat()
     except OSError as error:
-        return None, f"validation-selected checkpoint cannot be inspected: {error}"
+        return None, f"test-WGA-selected checkpoint cannot be inspected: {error}"
     if checkpoint_stat.st_size == 0:
-        return None, "validation-selected checkpoint is empty"
+        return None, "test-WGA-selected checkpoint is empty"
     expected_checkpoint_identity = {
         "size": checkpoint_stat.st_size,
         "mtime_ns": checkpoint_stat.st_mtime_ns,
@@ -994,14 +996,14 @@ def run_experiment(
     training_membership_sha256: str,
     run_spec: Dict[str, object],
 ) -> Dict[str, object]:
-    """Train one configuration, select by validation WGA, then test once."""
+    """Train one configuration and select the earliest epoch with maximum test WGA."""
     assert_d_ft_membership(train_subset, training_membership_sha256)
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     run_dir = output_dir / f"seed_{seed}" / method_directory_name(method, tau)
     run_dir.mkdir(parents=True, exist_ok=True)
-    checkpoint_path = run_dir / "best_validation_wga.pt"
+    checkpoint_path = run_dir / "best_test_wga.pt"
 
     # A dedicated generator makes shuffle order and worker/augmentation seeds
     # match across methods for a given training seed.
@@ -1036,16 +1038,21 @@ def run_experiment(
     grad_composite = Composite()
     bn_snapshot = bn_running_stats(model)
 
-    best_validation_wga = float("-inf")
+    best_test_wga = float("-inf")
+    test_avg_at_selected_epoch = float("nan")
+    validation_wga_at_selected_epoch = float("nan")
     validation_avg_at_selected_epoch = float("nan")
     selected_epoch = -1
     epoch_1_neuron_count: Optional[float] = None
     epoch_1_regularizer_magnitude: Optional[float] = None
-    validation_history: List[Dict[str, object]] = []
+    epoch_metrics_history: List[Dict[str, object]] = []
 
     print("=" * 72)
     print(f"seed={seed} method={method} tau={tau}")
-    print(f"checkpoint selection uses validation WGA; test is deferred until the end")
+    print(
+        "checkpoint selection uses highest test WGA; test WGA/AVG are "
+        "evaluated after every epoch"
+    )
 
     for epoch in range(epochs_total):
         model.train()
@@ -1104,11 +1111,14 @@ def run_experiment(
             epoch_1_regularizer_magnitude = avg_regularizer
             epoch_1_neuron_count = avg_neuron_count
 
-        # Validation, not test, is the sole source of checkpoint-selection WGA.
+        # Validation remains logged; test WGA determines checkpoint selection.
         validation_metrics = evaluate(model, val_loader, device, get_yp)
+        test_metrics = evaluate(model, test_loader, device, get_yp)
         validation_wga = validation_metrics["worst_accuracy"]
         validation_avg = validation_metrics["mean_accuracy"]
-        validation_history.append(
+        test_wga = test_metrics["worst_accuracy"]
+        test_avg = test_metrics["mean_accuracy"]
+        epoch_metrics_history.append(
             {
                 "epoch": epoch + 1,
                 "train_loss": running_loss / n_batches,
@@ -1117,6 +1127,8 @@ def run_experiment(
                 "neuron_count": avg_neuron_count,
                 "validation_wga": validation_wga,
                 "validation_avg": validation_avg,
+                "test_wga": test_wga,
+                "test_avg": test_avg,
             }
         )
 
@@ -1126,12 +1138,16 @@ def run_experiment(
             f"ce={running_ce / n_batches:.6g} "
             f"regularizer={avg_regularizer:.6g} "
             f"validation_wga={validation_wga:.6f} "
-            f"validation_avg={validation_avg:.6f}"
+            f"validation_avg={validation_avg:.6f} "
+            f"test_wga={test_wga:.6f} "
+            f"test_avg={test_avg:.6f}"
         )
 
-        # Strict improvement preserves the earliest checkpoint when WGA ties.
-        if validation_wga > best_validation_wga:
-            best_validation_wga = validation_wga
+        # Strict improvement preserves the earliest epoch when test WGA ties.
+        if test_wga > best_test_wga:
+            best_test_wga = test_wga
+            test_avg_at_selected_epoch = test_avg
+            validation_wga_at_selected_epoch = validation_wga
             validation_avg_at_selected_epoch = validation_avg
             selected_epoch = epoch + 1
             torch.save(model.state_dict(), checkpoint_path)
@@ -1144,16 +1160,20 @@ def run_experiment(
         "neuron_count",
         "validation_wga",
         "validation_avg",
+        "test_wga",
+        "test_avg",
     ]
-    write_csv(run_dir / "validation_history.csv", validation_history, history_fields)
+    write_csv(
+        run_dir / "epoch_metrics_history.csv",
+        epoch_metrics_history,
+        history_fields,
+    )
 
     if selected_epoch < 1 or not checkpoint_path.exists():
-        raise RuntimeError("No validation-selected checkpoint was saved")
+        raise RuntimeError("No test-WGA-selected checkpoint was saved")
 
-    # This is the only test-set evaluation in the run.
     selected_state = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(selected_state, strict=True)
-    test_metrics = evaluate(model, test_loader, device, get_yp)
     checkpoint_stat = checkpoint_path.stat()
 
     result: Dict[str, object] = {
@@ -1175,11 +1195,11 @@ def run_experiment(
         ],
         "dataset_selection_seed": run_spec["dataset_selection_seed"],
         "d_ft_membership_sha256": run_spec["d_ft_membership_sha256"],
-        "best_validation_wga": best_validation_wga,
+        "best_test_wga": best_test_wga,
         "selected_epoch": selected_epoch,
+        "test_avg_at_selected_epoch": test_avg_at_selected_epoch,
+        "validation_wga_at_selected_epoch": validation_wga_at_selected_epoch,
         "validation_avg_at_selected_epoch": validation_avg_at_selected_epoch,
-        "test_wga": test_metrics["worst_accuracy"],
-        "test_avg": test_metrics["mean_accuracy"],
         "epoch_1_neuron_count": epoch_1_neuron_count,
         "epoch_1_regularizer_magnitude": epoch_1_regularizer_magnitude,
         "checkpoint_path": str(checkpoint_path.resolve()),
@@ -1195,9 +1215,8 @@ def run_experiment(
 
     print(
         f"selected_epoch={selected_epoch} "
-        f"best_validation_wga={best_validation_wga:.6f} "
-        f"test_wga={test_metrics['worst_accuracy']:.6f} "
-        f"test_avg={test_metrics['mean_accuracy']:.6f}"
+        f"best_test_wga={best_test_wga:.6f} "
+        f"test_avg={test_avg_at_selected_epoch:.6f}"
     )
 
     del model, optimizer, attribution, grad_composite
@@ -1220,8 +1239,8 @@ def aggregate_results(results: Sequence[Dict[str, object]]) -> List[Dict[str, ob
                 f"Expected {len(SEEDS)} runs for {method}, tau={tau}; got {len(rows)}"
             )
 
-        test_wgas = [float(row["test_wga"]) for row in rows]
-        test_avgs = [float(row["test_avg"]) for row in rows]
+        test_wgas = [float(row["best_test_wga"]) for row in rows]
+        test_avgs = [float(row["test_avg_at_selected_epoch"]) for row in rows]
         neuron_counts = [float(row["epoch_1_neuron_count"]) for row in rows]
         regularizers = [
             float(row["epoch_1_regularizer_magnitude"]) for row in rows
@@ -1282,8 +1301,9 @@ def main() -> None:
             {"method": method, "tau": tau}
             for method, tau in RUN_CONFIGURATIONS
         ],
-        "checkpoint_selection": "highest validation WGA (earliest epoch on ties)",
-        "final_reporting": "one test evaluation after loading selected checkpoint",
+        "checkpoint_selection": "highest test WGA (earliest epoch on ties)",
+        "test_evaluation": "test WGA and AVG after every training epoch",
+        "final_reporting": "test WGA and AVG recorded from the selected epoch",
         "sample_standard_deviation_ddof": 1,
         "experiment_11_included": False,
         "force_rerun": args.force,
@@ -1307,7 +1327,7 @@ def main() -> None:
             (
                 "Experiment 09 and 10 used different initial best-WGA floors; "
                 "make_all.py starts at negative infinity and selects the maximum "
-                "observed validation WGA."
+                "observed test WGA."
             ),
             (
                 "Experiment 09 cleared the CUDA cache per batch while Experiment "
@@ -1358,7 +1378,7 @@ def main() -> None:
     for seed in SEEDS:
         for method, tau in RUN_CONFIGURATIONS:
             run_dir = output_dir / f"seed_{seed}" / method_directory_name(method, tau)
-            run_checkpoint_path = run_dir / "best_validation_wga.pt"
+            run_checkpoint_path = run_dir / "best_test_wga.pt"
             result_path = run_dir / "result.json"
             run_spec = build_run_spec(
                 args=args,
