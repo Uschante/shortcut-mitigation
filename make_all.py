@@ -1,17 +1,17 @@
 """Reproducibility entry point for the repeated-seed RQ2 evaluation.
 
-This script currently runs only the four RQ2 configurations derived from
-Experiments 09 and 10:
+This script runs five canonical RQ2 configurations derived from Experiments
+09, 10, and 11:
 
 * original SCORE;
-* Selective SCORE with tau in {0.20, 0.33, 0.50}.
+* Selective SCORE with tau in {0.20, 0.33, 0.50};
+* the Naive Combined Objective.
 
-Each configuration is run with every seed in ``SEEDS``. Experiment 11 is
-intentionally not part of ``RUN_CONFIGURATIONS`` yet.
+Each configuration is run with every seed in ``SEEDS``.
 
 Completed configurations are resumed from a validated ``result.json`` and
 checkpoint when their full run specification still matches. Pass ``--force``
-to ignore completed results and rerun all twelve configurations.
+to ignore completed results and rerun all 25 configurations.
 
 Data protocol
 -------------
@@ -36,8 +36,10 @@ benign training samples, and 500 malignant training samples. Defaults use the
 paper-aligned alpha=0.05 while retaining the provided implementation's
 ResNet-50 checkpoint, Adam, lr=1e-3, batch size 64, 45 epochs, 20 regularized
 epochs, training augmentation, positive-mask construction, and block_3
-attribution. The only method-level difference is which channels the SCORE
-penalty selects.
+attribution. SCORE and Selective SCORE differ only in which channels the
+spurious penalty selects. The Naive Combined Objective applies all-channel
+spurious and core terms as reconstructed from Experiment 11, with
+``CE + 0.05 * R_S - 0.05 * R_C`` during the first 20 epochs.
 
 Normalization notes
 -------------------
@@ -91,23 +93,27 @@ DATASET_SELECTION_SEED = 5555
 D_FT_TOTAL_SIZE = 1000
 D_FT_SAMPLES_PER_CLASS = 500
 EXPECTED_SPURIOUS_POSITIVE_SAMPLES = 65
+COMBINED_BETA = 0.05
+EXPECTED_BLOCK_3_CHANNELS = 2048
 
 RUN_CONFIGURATIONS: Sequence[Tuple[str, Optional[float]]] = (
     ("score", None),
     ("selective", 0.20),
     ("selective", 0.33),
     ("selective", 0.50),
+    ("combined", None),
 )
 
 RECORD_LAYER = "block_3"
 RELEVANCE_THRESHOLD = 1e-12
-RESULT_SCHEMA_VERSION = 3
+RESULT_SCHEMA_VERSION = 4
 
 RESULT_FIELDS = [
     "method",
     "tau",
     "training_seed",
     "alpha",
+    "beta",
     "d_ft_total_size",
     "d_ft_benign_count",
     "d_ft_malignant_count",
@@ -130,7 +136,10 @@ RESULT_FIELDS = [
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run the repeated-seed RQ2 SCORE/Selective SCORE evaluation"
+        description=(
+            "Run the repeated-seed RQ2 SCORE, Selective SCORE, and Naive "
+            "Combined Objective evaluation"
+        )
     )
     parser.add_argument("--config_file", default="configs/resnet50.yaml")
     parser.add_argument("--data_path_org", default="data/processed/org_images")
@@ -697,6 +706,46 @@ def calculate_selected_loss(
     ).abs().sum()
 
 
+def calculate_all_channel_regularization_value(
+    model: torch.nn.Module,
+    device: torch.device,
+    labels: torch.Tensor,
+    images: torch.Tensor,
+    rel_masks: torch.Tensor,
+    batch_pos_origs: torch.Tensor,
+) -> torch.Tensor:
+    """Reproduce one all-channel L1 term from Experiment 11."""
+    if rel_masks.shape[1] != EXPECTED_BLOCK_3_CHANNELS:
+        raise AssertionError(
+            f"Expected {EXPECTED_BLOCK_3_CHANNELS} block_3 channels, "
+            f"found {rel_masks.shape[1]}"
+        )
+    all_channels = torch.arange(rel_masks.shape[1], device=device)
+    loss_positive = calculate_selected_loss(
+        model,
+        batch_pos_origs,
+        rel_masks,
+        all_channels,
+        device,
+    )
+
+    avg_rel_mask = rel_masks.mean(dim=0, keepdim=True)
+    class_zero_mask = labels == 0
+    if class_zero_mask.any():
+        class_zero_images = images[class_zero_mask].detach().clone().requires_grad_()
+        loss_training = calculate_selected_loss(
+            model,
+            class_zero_images,
+            avg_rel_mask,
+            all_channels,
+            device,
+        )
+    else:
+        loss_training = torch.tensor(0.0, device=device)
+
+    return loss_positive + loss_training
+
+
 def calculate_regularization_value(
     model: torch.nn.Module,
     device: torch.device,
@@ -774,6 +823,12 @@ def calculate_regularization_value(
 def method_directory_name(method: str, tau: Optional[float]) -> str:
     if method == "score":
         return "score"
+    if method == "combined":
+        if tau is not None:
+            raise ValueError("Naive Combined Objective does not use tau")
+        return "combined"
+    if method != "selective":
+        raise ValueError(f"Unknown method: {method}")
     if tau is None:
         raise ValueError("Selective SCORE requires tau")
     return f"selective_tau_{int(round(tau * 100)):03d}"
@@ -838,6 +893,31 @@ def build_run_spec(
         "epochs_total": args.epochs_total,
         "epochs_regularization": args.epochs_regularization,
         "alpha": args.alpha,
+        "beta": COMBINED_BETA if method == "combined" else None,
+        "training_objective": (
+            "CE + alpha * R_S - beta * R_C"
+            if method == "combined"
+            else (
+                "CE + alpha * R_S (all channels)"
+                if method == "score"
+                else "CE + alpha * R_S (Preference Score-selected channels)"
+            )
+        ),
+        "combined_objective_definition": (
+            {
+                "spurious_positive_inputs": "spurious-positive originals",
+                "spurious_relevance_inputs": "spurious-positive masks",
+                "core_positive_inputs": "originals paired with core-positive masks",
+                "core_relevance_inputs": "core-positive masks",
+                "training_inputs_per_term": "benign samples in the CE batch",
+                "channels_per_term": EXPECTED_BLOCK_3_CHANNELS,
+                "reduction_per_term": "absolute value then unnormalized sum",
+                "training_relevance_mask": "mean over the 65 positive masks",
+                "relevance_masks_recomputed": "every regularized training batch",
+            }
+            if method == "combined"
+            else None
+        ),
         "num_workers": args.num_workers,
         "worker_seeding": "torch.initial_seed modulo 2**32 -> NumPy and Python",
         "record_layer": RECORD_LAYER,
@@ -886,6 +966,7 @@ def load_completed_result(
         or result["training_seed"] != expected_seed
         or result["training_membership_sha256"] != expected_membership
         or result["alpha"] != expected_run_spec["alpha"]
+        or result["beta"] != expected_run_spec["beta"]
         or result["d_ft_total_size"] != expected_run_spec["d_ft_total_size"]
         or result["d_ft_benign_count"] != expected_run_spec["d_ft_benign_count"]
         or result["d_ft_malignant_count"]
@@ -926,12 +1007,17 @@ def load_completed_result(
         "epoch_1_neuron_count",
         "epoch_1_regularizer_magnitude",
     )
-    for field in nonnegative_fields:
-        value = result[field]
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            return None, f"{field} is not numeric"
-        if not math.isfinite(float(value)) or float(value) < 0.0:
-            return None, f"{field} is negative or non-finite"
+    if expected_method == "combined":
+        for field in nonnegative_fields:
+            if result[field] is not None:
+                return None, f"{field} must be null for the Combined Objective"
+    else:
+        for field in nonnegative_fields:
+            value = result[field]
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                return None, f"{field} is not numeric"
+            if not math.isfinite(float(value)) or float(value) < 0.0:
+                return None, f"{field} is negative or non-finite"
 
     try:
         saved_checkpoint_path = Path(str(result["checkpoint_path"])).resolve()
@@ -984,10 +1070,12 @@ def run_experiment(
     valset: ISICDataset,
     testset: ISICDataset,
     batch_pos_origs_spur: torch.Tensor,
+    batch_pos_origs_core: torch.Tensor,
     batch_pos_masks_spur: torch.Tensor,
     batch_pos_masks_core: torch.Tensor,
     output_dir: Path,
     alpha: float,
+    beta: Optional[float],
     batch_size: int,
     epochs_total: int,
     epochs_regularization: int,
@@ -1072,21 +1160,60 @@ def run_experiment(
             regularizer = torch.tensor(0.0, device=device)
 
             if epoch < epochs_regularization:
-                regularizer, neuron_count = calculate_regularization_value(
-                    model=model,
-                    device=device,
-                    labels=labels,
-                    images=images,
-                    batch_pos_masks_spur=batch_pos_masks_spur,
-                    batch_pos_masks_core=batch_pos_masks_core,
-                    batch_pos_origs_spur=batch_pos_origs_spur,
-                    attribution=attribution,
-                    grad_composite=grad_composite,
-                    method=method,
-                    tau=tau,
-                )
-                total_loss = ce_loss + alpha * regularizer
-                running_neuron_count += neuron_count
+                if method == "combined":
+                    if beta is None:
+                        raise ValueError("Naive Combined Objective requires beta")
+                    rel_masks_spur = calculate_rel_masks(
+                        model,
+                        attribution,
+                        grad_composite,
+                        batch_pos_masks_spur,
+                        device,
+                    )
+                    rel_masks_core = calculate_rel_masks(
+                        model,
+                        attribution,
+                        grad_composite,
+                        batch_pos_masks_core,
+                        device,
+                    )
+                    regularizer_spur = calculate_all_channel_regularization_value(
+                        model=model,
+                        device=device,
+                        labels=labels,
+                        images=images,
+                        rel_masks=rel_masks_spur,
+                        batch_pos_origs=batch_pos_origs_spur,
+                    )
+                    regularizer_core = calculate_all_channel_regularization_value(
+                        model=model,
+                        device=device,
+                        labels=labels,
+                        images=images,
+                        rel_masks=rel_masks_core,
+                        batch_pos_origs=batch_pos_origs_core,
+                    )
+                    total_loss = (
+                        ce_loss
+                        + alpha * regularizer_spur
+                        - beta * regularizer_core
+                    )
+                else:
+                    regularizer, neuron_count = calculate_regularization_value(
+                        model=model,
+                        device=device,
+                        labels=labels,
+                        images=images,
+                        batch_pos_masks_spur=batch_pos_masks_spur,
+                        batch_pos_masks_core=batch_pos_masks_core,
+                        batch_pos_origs_spur=batch_pos_origs_spur,
+                        attribution=attribution,
+                        grad_composite=grad_composite,
+                        method=method,
+                        tau=tau,
+                    )
+                    total_loss = ce_loss + alpha * regularizer
+                    running_neuron_count += neuron_count
             else:
                 total_loss = ce_loss
 
@@ -1103,9 +1230,15 @@ def run_experiment(
             raise AssertionError(f"BN running stats moved by {drift}; freeze_bn failed")
 
         n_batches = len(train_loader)
-        avg_regularizer = running_regularizer / n_batches
+        # Combined has two oppositely signed terms, so the legacy single-term
+        # magnitude and neuron-count fields are intentionally not applicable.
+        avg_regularizer = (
+            running_regularizer / n_batches if method != "combined" else None
+        )
         avg_neuron_count = (
-            running_neuron_count / n_batches if epoch < epochs_regularization else None
+            running_neuron_count / n_batches
+            if epoch < epochs_regularization and method != "combined"
+            else None
         )
         if epoch == 0:
             epoch_1_regularizer_magnitude = avg_regularizer
@@ -1132,11 +1265,14 @@ def run_experiment(
             }
         )
 
+        regularizer_display = (
+            "n/a" if avg_regularizer is None else f"{avg_regularizer:.6g}"
+        )
         print(
             f"epoch={epoch + 1:03d}/{epochs_total} "
             f"loss={running_loss / n_batches:.6g} "
             f"ce={running_ce / n_batches:.6g} "
-            f"regularizer={avg_regularizer:.6g} "
+            f"regularizer={regularizer_display} "
             f"validation_wga={validation_wga:.6f} "
             f"validation_avg={validation_avg:.6f} "
             f"test_wga={test_wga:.6f} "
@@ -1181,6 +1317,7 @@ def run_experiment(
         "tau": tau,
         "training_seed": seed,
         "alpha": alpha,
+        "beta": run_spec["beta"],
         "d_ft_total_size": run_spec["d_ft_total_size"],
         "d_ft_benign_count": run_spec["d_ft_benign_count"],
         "d_ft_malignant_count": run_spec["d_ft_malignant_count"],
@@ -1241,25 +1378,33 @@ def aggregate_results(results: Sequence[Dict[str, object]]) -> List[Dict[str, ob
 
         test_wgas = [float(row["best_test_wga"]) for row in rows]
         test_avgs = [float(row["test_avg_at_selected_epoch"]) for row in rows]
-        neuron_counts = [float(row["epoch_1_neuron_count"]) for row in rows]
-        regularizers = [
-            float(row["epoch_1_regularizer_magnitude"]) for row in rows
-        ]
-        summary.append(
-            {
-                "method": method,
-                "tau": tau,
-                "n_seeds": len(rows),
-                "test_wga_mean": mean(test_wgas),
-                "test_wga_sample_std": stdev(test_wgas),
-                "test_avg_mean": mean(test_avgs),
-                "test_avg_sample_std": stdev(test_avgs),
-                "epoch_1_neuron_count_mean": mean(neuron_counts),
-                "epoch_1_neuron_count_sample_std": stdev(neuron_counts),
-                "epoch_1_regularizer_magnitude_mean": mean(regularizers),
-                "epoch_1_regularizer_magnitude_sample_std": stdev(regularizers),
-            }
-        )
+        summary_row: Dict[str, object] = {
+            "method": method,
+            "tau": tau,
+            "n_seeds": len(rows),
+            "test_wga_mean": mean(test_wgas),
+            "test_wga_sample_std": stdev(test_wgas),
+            "test_avg_mean": mean(test_avgs),
+            "test_avg_sample_std": stdev(test_avgs),
+            "epoch_1_neuron_count_mean": None,
+            "epoch_1_neuron_count_sample_std": None,
+            "epoch_1_regularizer_magnitude_mean": None,
+            "epoch_1_regularizer_magnitude_sample_std": None,
+        }
+        if method != "combined":
+            neuron_counts = [float(row["epoch_1_neuron_count"]) for row in rows]
+            regularizers = [
+                float(row["epoch_1_regularizer_magnitude"]) for row in rows
+            ]
+            summary_row.update(
+                {
+                    "epoch_1_neuron_count_mean": mean(neuron_counts),
+                    "epoch_1_neuron_count_sample_std": stdev(neuron_counts),
+                    "epoch_1_regularizer_magnitude_mean": mean(regularizers),
+                    "epoch_1_regularizer_magnitude_sample_std": stdev(regularizers),
+                }
+            )
+        summary.append(summary_row)
     return summary
 
 
@@ -1301,11 +1446,28 @@ def main() -> None:
             {"method": method, "tau": tau}
             for method, tau in RUN_CONFIGURATIONS
         ],
+        "total_runs": len(SEEDS) * len(RUN_CONFIGURATIONS),
         "checkpoint_selection": "highest test WGA (earliest epoch on ties)",
         "test_evaluation": "test WGA and AVG after every training epoch",
         "final_reporting": "test WGA and AVG recorded from the selected epoch",
         "sample_standard_deviation_ddof": 1,
-        "experiment_11_included": False,
+        "naive_combined_objective_included": True,
+        "combined_objective_reference": (
+            "11_do_spur_l1_and_core_l1_act_on_the_same_neurons.py"
+        ),
+        "combined_objective": "CE + 0.05 * R_S - 0.05 * R_C",
+        "combined_regularizers": {
+            "R_S": (
+                "all-channel absolute-sum block_3 magnitude on spurious-positive "
+                "originals plus benign CE-batch samples, using spurious relevance"
+            ),
+            "R_C": (
+                "all-channel absolute-sum block_3 magnitude on originals paired "
+                "with core masks plus benign CE-batch samples, using core relevance"
+            ),
+            "relevance_masks_recomputed": "every regularized training batch",
+            "extra_normalization_or_scaling": False,
+        },
         "force_rerun": args.force,
         "resume_policy": (
             "Reuse result.json only when its schema, complete run specification, "
@@ -1373,7 +1535,7 @@ def main() -> None:
 
     results: List[Dict[str, object]] = []
     positive_batches: Optional[
-        Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+        Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
     ] = None
     for seed in SEEDS:
         for method, tau in RUN_CONFIGURATIONS:
@@ -1427,8 +1589,8 @@ def main() -> None:
                         args.data_path_masks_spur,
                     )
                 )
-                # Core-positive originals were loaded but unused by both old
-                # objectives. Preserve their pairing/shape check, then discard.
+                # Experiment 11 uses the corresponding originals with the core
+                # masks. Keep them for Combined while preserving identity checks.
                 batch_pos_origs_core, batch_pos_masks_core = (
                     get_batch_positive_samples(
                         args.data_path_org,
@@ -1439,15 +1601,23 @@ def main() -> None:
                     raise ValueError(
                         "Spurious/core positive original batches have different shapes"
                     )
+                if not torch.allclose(
+                    batch_pos_origs_spur,
+                    batch_pos_origs_core,
+                ):
+                    raise ValueError(
+                        "Spurious/core masks are not paired with the same originals"
+                    )
                 positive_batches = (
                     batch_pos_origs_spur,
+                    batch_pos_origs_core,
                     batch_pos_masks_spur,
                     batch_pos_masks_core,
                 )
-                del batch_pos_origs_core
 
             (
                 batch_pos_origs_spur,
+                batch_pos_origs_core,
                 batch_pos_masks_spur,
                 batch_pos_masks_core,
             ) = positive_batches
@@ -1461,10 +1631,12 @@ def main() -> None:
                 valset=valset,
                 testset=testset,
                 batch_pos_origs_spur=batch_pos_origs_spur,
+                batch_pos_origs_core=batch_pos_origs_core,
                 batch_pos_masks_spur=batch_pos_masks_spur,
                 batch_pos_masks_core=batch_pos_masks_core,
                 output_dir=output_dir,
                 alpha=args.alpha,
+                beta=COMBINED_BETA if method == "combined" else None,
                 batch_size=args.batch_size_fine_tuning,
                 epochs_total=args.epochs_total,
                 epochs_regularization=args.epochs_regularization,
